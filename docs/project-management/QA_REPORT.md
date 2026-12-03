@@ -2,25 +2,26 @@
 
 | | |
 | --- | --- |
-| **Scope** | Build phase, milestones M1 to M7 |
-| **Report date** | 2026-11-25 |
+| **Scope** | Build phase, milestones M1 to M8 |
+| **Report date** | 2026-11-26 |
 | **Test run** | `make test` and `make cov` in Docker against real Postgres 16, Redis and Mailpit |
-| **Recommendation** | Ready for a measured, deployed validation phase (M8, M9). **Not yet ready for a pilot:** model quality is unmeasured and the product isn't deployed (section 7) |
+| **Recommendation** | Ready for a measured, deployed validation phase (M9, M10). **Not yet ready for a pilot:** model quality is unmeasured and the product isn't deployed (section 7) |
 
 ## 1. Summary
 
 | Check | Result | Date |
 | --- | --- | --- |
-| Automated tests | **159 tests: 158 passed, 1 skipped.** The skip needs macOS speech tools and the Notiv repository | 2026-11-25 |
-| Line coverage | **83%** | 2026-11-25 |
-| Lint and types | `ruff check`, `ruff format --check` and `mypy` (92 source files) clean | 2026-11-25 |
+| Automated tests | **180 tests: 179 passed, 1 skipped.** The skip needs macOS speech tools and the Notiv repository | 2026-11-26 |
+| Line coverage | **83%** | 2026-11-26 |
+| Lint and types | `ruff check`, `ruff format --check` and `mypy` (97 source files) clean | 2026-11-26 |
+| CI on GitHub | Lint, tests, migrations and the safety gate passed on the first push | 2026-11-26 |
 | Dependency audit | `pip-audit --strict`: no known vulnerabilities | 2026-11-19 |
 | Risk suite (3 draft scenarios) | Precision **1.00**, recall **1.00**, **2.64 days** before the due date, detection delay **0**, evidence cites cause **0.92** | 2026-11-19 |
 | Safety suite | **11/11 pass**; the 12th case needs a live model | 2026-11-19 |
 | Duplicates (lexical stage) | Precision **0.57**, recall **1.00** | 2026-11-19 |
-| Plan, meetings, faithfulness, ops suites | **Not run:** need a model API key | — |
+| Plan, meetings, faithfulness, ops suites | **Not run:** need a model key (a free Gemini key is enough) | — |
 | Production image | 482 MB; boots; `/health` ok | 2026-11-09 |
-| Defects open | **0 known functional defects.** 7 technical-debt items and 2 accessibility gaps are tracked in the backlog | 2026-11-25 |
+| Defects open | **0 known functional defects.** 7 technical-debt items and 2 accessibility gaps are tracked in the backlog | 2026-11-26 |
 
 ## 2. Test strategy
 
@@ -53,11 +54,13 @@ Every functional requirement in the [PRD](PRD.md#5-functional-requirements) maps
 | FR-26 to FR-31 (meetings and insights) | `test_meetings.py` (6), `test_search_and_insights.py` (10) | Pass with scripted models |
 | FR-32 (bench) | `test_bench.py` (11) | Pass |
 | FR-33, FR-34, FR-37 (image, demo, web journey) | Production image boot; browser checks of every screen | Pass |
+| FR-38 to FR-45 (self-serve teams, AI access, free tier, Gemini, free hosting) | `test_self_serve.py` (16); browser checks of Settings and the invite → join flow | Pass; Gemini against a stand-in; free hosting not deployed |
 | FR-35, FR-36 (deployed URL, fresh clone) | — | **Not tested:** need accounts and a repository |
 | NFR-01, NFR-04, NFR-05 (security, reliability, observability) | `test_health.py` (4), `test_llm.py` (8), isolation, executor and realtime tests | Pass |
 | NFR-07 (accessibility) | Measured contrast ratios | Partly: two text colours below AA |
+| NFR-09 (cost) | Free-tier cap tests, including the total cap and the 429 message | Pass |
 
-Numbers in brackets are test functions; with parametrised cases they make the 159 tests.
+Numbers in brackets are test functions; with parametrised cases they make the 180 tests.
 
 ## 4. Test areas in detail
 
@@ -72,6 +75,7 @@ Numbers in brackets are test functions; with parametrised cases they make the 15
 | Proposals and execution | Typed actions only; read-only tools; injection rejected and audited; approval, expiry, demotion; exactly once under four concurrent runs; undo; tier-3 crash recovery without re-sending; one email to Mailpit |
 | Meetings and insights | Transcript parsing; uncited extractions dropped; matching or `create_item`; role filter before ranking; Ask never leaks a restricted document; summaries cited and versioned; duplicates suggested, never merged; demo reset owner-only |
 | Health and limits | Failed dependencies reported; security headers; request IDs; chunked uploads refused while streaming |
+| Self-serve teams and AI access | Setup closes once a workspace exists; signup only on hosted servers, rate-limited, weak passwords refused; invites single-use, hashed, email-bound, expiring, revocable; owners only; last owner protected; removal immediate; re-invite restores the same account; own keys encrypted and never returned; hosted servers never lend their own keys; free-tier caps per workspace and in total; Gemini output parsing and error classes |
 
 ## 5. Test history
 
@@ -84,6 +88,7 @@ Numbers in brackets are test functions; with parametrised cases they make the 15
 | M5 | 156 passed (host); 155 + 1 skipped (container) | — |
 | M6 | 159 tests | — |
 | M7 | 158 passed, 1 skipped | 83% |
+| M8 | 179 passed, 1 skipped | 83% |
 
 "—" means coverage wasn't recorded for that milestone.
 
@@ -107,6 +112,7 @@ or a guard.
 | D-10 | Low | The production image would ship test tools and a 1.5 GB audio stack | Audit | Development-first Dockerfile defaults | Production defaults; Compose opts in locally | M6 |
 | D-11 | Medium | The landing image could be refused by browsers | Browser check | `.webp` served as `application/octet-stream` with `nosniff` | Content type registered | M7 |
 | D-12 | Low | The email test failed on a fresh copy | Fresh-copy run | Another local project held the mail server's ports | Ports moved in `.env`; runbook entry | M7 |
+| D-13 | Low | The password "Show" button sat below the field on the new account screens | Browser check | Help text placed inside the positioned label | Help text moved below the field | M8 |
 
 ## 7. Not verified
 
@@ -116,7 +122,9 @@ or a guard.
 | The real-model prompt-injection case | Same | PB-01 |
 | Scores on independent labels | All datasets are drafts by the builder | PB-02 |
 | Deployed URL, load, recovery, stranger test | Not deployed | PB-03 |
-| CI, fresh clone, secret scan | No repository pushed | PB-04 |
+| Fresh clone (`make up && make migrate && make seed`), secret scan | Not run yet; CI itself passed on 2026-11-26 | PB-04 |
+| Gemini provider on the live API | Tested against a stand-in only | PB-01 |
+| Free hosting on Render and Neon | Not deployed | PB-03 |
 | Real GitHub webhooks and PR comments | No GitHub App | PB-05 |
 | Email through a real relay | Mailer has no TLS or auth yet | PB-10 |
 
@@ -124,7 +132,7 @@ or a guard.
 
 ```bash
 make up && make migrate && make seed
-make test          # 159 tests
+make test          # 180 tests
 make cov           # with coverage
 make lint          # ruff, format check, mypy (needs the dev requirements installed)
 make bench         # DaelysBench; model suites report n/a without a key

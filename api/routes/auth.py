@@ -27,8 +27,11 @@ async def login(body: LoginRequest, request: Request) -> TokenResponse:
 @router.post("/session", status_code=status.HTTP_204_NO_CONTENT)
 async def create_session(body: LoginRequest, request: Request, response: Response) -> None:
     """Web app login: the token goes in an httpOnly cookie, so page scripts never see it."""
+    set_session_cookie(response, await _authenticate(body, request))
+
+
+def set_session_cookie(response: Response, token: str) -> None:
     settings = get_settings()
-    token = await _authenticate(body, request)
     response.set_cookie(
         SESSION_COOKIE,
         token,

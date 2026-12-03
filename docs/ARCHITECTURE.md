@@ -19,7 +19,7 @@ flowchart TB
     W -- "SQL as daelys_app" --> DB
     DB -- "NOTIFY → LISTEN → SSE" --> API
     W -- "REST: backfill, PR comments" --> GH
-    API & W -- "core/llm.py" --> LLM([Anthropic])
+    API & W -- "core/llm.py" --> LLM([Anthropic · Gemini])
     API -- embeddings --> V([Voyage, optional])
     W -- SMTP --> M([Mailpit locally])
     API -- library call --> N([Notiv Whisper, optional])
@@ -33,15 +33,15 @@ can't bypass row-level security.
 
 | Path | Role |
 | --- | --- |
-| `api/` | FastAPI app. `deps.py`: authentication and the per-request tenant transaction. `bodies.py`: size-capped request bodies. `routes/`: auth, events, work items, webhooks, connectors, projects (briefs, plans), risk, proposals, collaboration |
-| `core/` | config, DB and RLS helpers, `append_events`, security (JWT, bcrypt, roles), LLM gateway, briefs, plans, actions, proposals, meetings, retrieval, insights, realtime, sandbox, mailer, rate limiting, seed |
+| `api/` | FastAPI app. `deps.py`: authentication and the per-request tenant transaction. `bodies.py`: size-capped request bodies. `routes/`: auth, workspace (setup, signup, invites, members, AI settings), events, work items, webhooks, connectors, projects (briefs, plans), risk, proposals, collaboration |
+| `core/` | config, DB and RLS helpers, `append_events`, security (JWT, bcrypt, roles), LLM gateway, per-workspace AI access and free-tier caps (`ai_access.py`), encrypted secrets, workspaces and invites, briefs, plans, actions, proposals, meetings, retrieval, insights, realtime, sandbox, mailer, rate limiting, seed |
 | `connectors/` | GitHub (webhook verification, normalisation, REST backfill), scenario replay, Notiv (meetings), `.ics` |
 | `workers/` | `projector.py` (events → work items), `execute.py` (the only writer of actions), `main.py` (arq jobs and cron) |
 | `rules/` | `checks.py` (five rules), `propagation.sql` (slip CTE), `scoring.py` (formula), `engine.py` (evaluate, persist, health, time machine) |
 | `agents/` | planner and validators, explainer, LangGraph proposer and its read-only tools, meeting extractor, matcher, writers, citation checker, prompt store |
 | `agents/prompts/` | nine versioned prompts (`plan_v1.md`, `explain_v1.md`, `propose_v1.md` …) |
 | `evaluation/` | DaelysBench suites, datasets, generated results |
-| `migrations/` | Alembic 0001–0006: schema, RLS policies, app role, grants, indexes, demo reset function |
+| `migrations/` | Alembic 0001–0007: schema, RLS policies, app role, grants, indexes, demo reset function, workspace AI access and invites |
 | `web/` | the single-page app served at `/` |
 
 ## 3. The spine: events → projection → risk → proposals → actions
@@ -180,14 +180,32 @@ flowchart LR
   survives, the answer is "Not enough evidence".
 - Duplicate detection: trigram similarity ≥ 0.45 finds candidates, a model confirms, and a lead decides.
 
-## 7. LLM gateway
+## 7. LLM gateway and AI access
 
 `core/llm.py` is the only way to call a model.
-- It walks an ordered `provider:model` chain (`LLM_ROUTES`) and falls back on timeout, 429, 5xx or refusal.
-- It asks for structured output validated by Pydantic.
-- It writes one `agent_runs` row per attempt: model, provider, prompt version, tokens, latency, cost and whether it
-  fell back.
-- With no key, model endpoints answer `503 not_configured`, and the bench stops before any call.
+- Two providers: Anthropic (official SDK) and Gemini (plain HTTP with `httpx`). Both return Pydantic-validated
+  structured output, and a malformed answer is a retryable error.
+- It walks an ordered `provider:model` chain and falls back on timeout, 429, 5xx or refusal.
+- It writes one `agent_runs` row per attempt: model, provider, prompt version, tokens, latency, cost, whether it fell
+  back, and `key_source` (whose key paid).
+
+`core/ai_access.py` decides, per workspace, which key a call uses (D-02):
+
+```mermaid
+flowchart LR
+    R[Model request<br/>from a workspace] --> S{workspace_ai.mode}
+    S -- deployment --> D[This server's keys<br/>LLM_ROUTES · self-hosted only]
+    S -- own --> O[Workspace's key<br/>decrypted per call]
+    S -- free --> Q{Daily caps<br/>per workspace and total}
+    Q -- under --> F[Operator's Gemini key]
+    Q -- over or Redis down --> X[429 free_tier_limit]
+```
+
+- With no usable key, model endpoints answer `503 not_configured` with the next step; the bench stops before any
+  call.
+- The free tier reserves one call in Redis before every attempt and refuses when Redis is unreachable, so the
+  operator is never billed because a counter was down.
+- Workspace keys are encrypted with Fernet (`core/secrets.py`); only the last four characters are ever returned.
 
 ## 8. Jobs and live updates
 
@@ -220,6 +238,8 @@ server-sent event streams; the browser keeps one shared `EventSource` per tab an
 | `agent_runs` | One row per model attempt |
 | `meetings`, `speaker_mappings`, `summaries`, `duplicate_suggestions`, `comments` | Collaboration features |
 | `integrations`, `connector_cursors` | GitHub installations; resumable cursors for the projector and connectors |
+| `workspace_ai` | How the workspace reaches a model: mode, provider, model, encrypted key and its hint |
+| `invites` | Single-use invite links: SHA-256 of the token, role, optional email, expiry, accepted or revoked |
 
 SQL goes through SQLAlchemy Core `text()` with bound parameters; there are no ORM models (S1-06).
 
@@ -246,6 +266,9 @@ flowchart LR
 - **Web.** httpOnly `SameSite=Strict` session cookie; writes with a cookie need the `X-Daelys-CSRF: 1` header; strict
   CSP (`script-src 'self'`); same origin only, no CORS; `Referrer-Policy` everywhere and HSTS when
   `COOKIE_SECURE`.
+- **Self-serve access.** Invite tokens are stored only as SHA-256 hashes, work once and expire after 7 days.
+  Removing a member takes effect on their next request, because roles are read from the database every time.
+  Signup and setup are limited per address per hour.
 - **Limits.** Login: 10 per minute per client IP and per account. Each model endpoint: 20 per minute per
   workspace. Request bodies are capped while streaming, so a chunked upload can't exhaust memory.
 - **Webhooks.** GitHub signatures are verified; with no secret configured, webhooks are refused with 503.
@@ -261,17 +284,17 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    subgraph Render
-      WEB[api · web service<br/>pre-deploy: alembic upgrade head]
-      WK[worker · background service]
+    subgraph Render["Render (free plan)"]
+      WEB[daelys · one web service<br/>start: migrations, then drop owner URL<br/>API + job worker in one process]
       KV[(Key Value · Redis)]
     end
-    NEON[(Neon Postgres 16)]
+    NEON[(Neon Postgres 16 · free)]
     WEB --> NEON
-    WK --> NEON
     WEB --> KV
-    WK --> KV
 ```
 
-One Docker image runs as either process. `render.yaml` describes the blueprint; [Deployment](DEPLOYMENT.md) has the
-steps and [Configuration](CONFIGURATION.md) has every variable. Locally, `docker compose` adds Mailpit for email.
+One Docker image. On the free plan it runs the API and the worker in one process (`RUN_WORKER_IN_API`) and
+migrates at start (`MIGRATE_ON_START`), because free services have no background workers or pre-deploy step.
+`render.standard.yaml` is the paid layout with a separate worker and pre-deploy migrations. [Deployment](DEPLOYMENT.md)
+has the steps and [Configuration](CONFIGURATION.md) every variable. Locally, `docker compose` runs a separate worker
+and adds Mailpit for email.

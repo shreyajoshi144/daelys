@@ -18,9 +18,10 @@ from agents.explainer import EvidenceEvent, describe_signal, explain
 from api.deps import HUMAN_ROLES, AnyMember, require_principal
 from connectors.replay import ReplayConnector
 from core import queue
+from core.ai_access import workspace_llm
 from core.config import get_settings
 from core.db import tenant_tx
-from core.llm import LLMUnavailable, ProviderError, get_llm
+from core.llm import LLMUnavailable, ProviderError
 from core.ratelimit import allow
 from core.realtime import CLOSED, broadcaster
 from core.sandbox import copy_tenant
@@ -120,7 +121,7 @@ async def explain_signal(signal_id: UUID, principal: Member) -> dict[str, Any]:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="too many explanation requests"
         )
-    llm = get_llm()  # NotConfigured -> 503
+    llm = await workspace_llm(principal.tenant_id)  # NotConfigured -> 503
     try:
         checked = await explain(
             llm,

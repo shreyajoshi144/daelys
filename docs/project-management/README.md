@@ -7,11 +7,11 @@ followed into the others.
 | Document | Answers |
 | --- | --- |
 | [Project charter](PROJECT_CHARTER.md) | Why the project exists, its objectives, scope, constraints, roles and governance |
-| [PRD](PRD.md) | Who it's for and exactly what it must do: 37 functional and 8 non-functional requirements, each with its status |
+| [PRD](PRD.md) | Who it's for and exactly what it must do: 45 functional and 9 non-functional requirements, each with its status |
 | [Roadmap](ROADMAP.md) | What's built, what's next and what's later |
-| [Milestones](MILESTONES.md) | Seven completed milestones with their exit criteria and results; three upcoming |
+| [Milestones](MILESTONES.md) | Eight completed milestones with their exit criteria and results; three upcoming |
 | [Product backlog](PRODUCT_BACKLOG.md) | Epics, delivered user stories, the definition of done, the open backlog and technical debt |
-| [Risk register](RISK_REGISTER.md) | 17 risks with likelihood, impact, mitigation and status; issues that happened |
+| [Risk register](RISK_REGISTER.md) | 24 risks with likelihood, impact, mitigation and status; issues that happened |
 | [QA report](QA_REPORT.md) | Test strategy, requirements coverage, results, defect log and what isn't verified |
 | [Closure report](CLOSURE_REPORT.md) | Objectives vs outcomes, scope changes, quality, lessons learned, handover and sign-off |
 
@@ -19,9 +19,9 @@ followed into the others.
 
 ```mermaid
 flowchart LR
-    CH[Charter<br/>objectives O1–O5] --> PRD[PRD<br/>FR-01…FR-37]
+    CH[Charter<br/>objectives O1–O5] --> PRD[PRD<br/>FR-01…FR-45]
     PRD --> BL[Backlog<br/>US · PB · TD]
-    BL --> MS[Milestones<br/>M1…M10]
+    BL --> MS[Milestones<br/>M1…M11]
     MS --> RM[Roadmap]
     PRD --> QA[QA report<br/>coverage · defects D-01…]
     RR[Risk register<br/>R-01… · I-01…] --> BL
@@ -34,11 +34,11 @@ flowchart LR
 
 | | |
 | --- | --- |
-| Build phase | 2026-11-04 to 2026-11-25, five sprints plus an audit and a redesign |
-| Requirements | 35 of 37 functional requirements met; 2 need accounts |
-| Quality | 159 tests (158 passed, 1 skipped), 83% coverage, safety suite 11/11 |
+| Build phase | 2026-11-04 to 2026-11-26: five sprints, an audit, a redesign and self-serve teams |
+| Requirements | 43 of 45 functional requirements met; 2 need a deployment |
+| Quality | 180 tests (179 passed, 1 skipped), 83% coverage, safety suite 11/11, CI green |
 | Risk detection | Precision 1.00, recall 1.00, 2.64 days of warning (draft scenarios) |
-| Open | Live-model measurement, independent labels, deployment, GitHub App, pilot |
+| Open | Live-model measurement, independent labels, deployment, GitHub App, pilot (none needs money) |
 
 ## Where the process evidence lives
 

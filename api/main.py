@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import mimetypes
 import re
@@ -22,13 +23,16 @@ from api.routes import (
     risk,
     webhooks,
     work_items,
+    workspace,
 )
 from core import queue
+from core.ai_access import FreeTierExhausted
 from core.config import get_settings
 from core.db import get_engine
 from core.errors import NotConfigured
 from core.logging import configure_logging
 from core.realtime import broadcaster
+from core.secrets import SecretUnreadable
 
 log = logging.getLogger("daelys.api")
 
@@ -49,7 +53,20 @@ mimetypes.add_type("image/webp", ".webp")
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     configure_logging(get_settings().log_level)
+    worker_task = None
+    if get_settings().run_worker_in_api:
+        # Single-service mode: the job worker runs inside the API process, so one free web service is enough.
+        from arq.worker import create_worker
+
+        from workers.main import WorkerSettings
+
+        worker = create_worker(WorkerSettings, handle_signals=False)  # type: ignore[arg-type]
+        worker_task = asyncio.create_task(worker.async_run())
+        log.info("worker.in_process")
     yield
+    if worker_task is not None:
+        await worker.close()
+        worker_task.cancel()
     await broadcaster.close()
     await queue.close()
     await get_engine().dispose()
@@ -93,7 +110,28 @@ def create_app() -> FastAPI:
         log.warning("not_configured", extra={"path": request.url.path, "detail": str(exc)})
         return JSONResponse({"error": "not_configured", "detail": str(exc)}, status_code=503)
 
-    for module in (health, auth, work_items, events, webhooks, connectors, projects, risk, proposals, collab):
+    @app.exception_handler(FreeTierExhausted)
+    async def free_tier_exhausted(request: Request, exc: FreeTierExhausted) -> JSONResponse:
+        return JSONResponse({"error": "free_tier_limit", "detail": str(exc)}, status_code=429)
+
+    @app.exception_handler(SecretUnreadable)
+    async def secret_unreadable(request: Request, exc: SecretUnreadable) -> JSONResponse:
+        log.error("secret_unreadable", extra={"path": request.url.path})
+        return JSONResponse({"error": "not_configured", "detail": str(exc)}, status_code=503)
+
+    for module in (
+        health,
+        auth,
+        workspace,
+        work_items,
+        events,
+        webhooks,
+        connectors,
+        projects,
+        risk,
+        proposals,
+        collab,
+    ):
         app.include_router(module.router)
     # Registered last, so every API route above takes precedence over a static file of the same path.
     app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")

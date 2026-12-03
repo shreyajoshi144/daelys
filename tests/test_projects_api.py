@@ -293,7 +293,10 @@ async def test_generate_plan_route_saves_a_draft(
         ) -> Completion[Any]:
             return Completion(parsed=answer, input_tokens=5, output_tokens=5)
 
-    monkeypatch.setattr(projects, "get_llm", lambda: LLM([Route("scripted", "m")], {"scripted": Scripted()}))
+    async def scripted_llm(_tenant: object) -> LLM:
+        return LLM([Route("scripted", "m")], {"scripted": Scripted()})
+
+    monkeypatch.setattr(projects, "workspace_llm", scripted_llm)
     project_id = await create_project(client, fresh_tenant)
     lead = await auth_headers(client, fresh_tenant, Role.lead)
     brief = await client.post(

@@ -314,7 +314,11 @@ async def test_generate_endpoint(
             },
         ]
     )
-    monkeypatch.setattr(route, "get_llm", lambda: llm(model))
+
+    async def scripted_llm(_tenant: object) -> LLM:
+        return llm(model)
+
+    monkeypatch.setattr(route, "workspace_llm", scripted_llm)
     body = (await client.post(url, headers=lead)).json()
     assert len(body["created"]) == 1 and body["rejected"][0]["action_type"] == "launch_rockets"
     listed = (await client.get("/proposals", params={"status": "pending"}, headers=member)).json()

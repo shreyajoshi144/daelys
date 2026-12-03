@@ -90,7 +90,10 @@ async def test_explain_needs_key_then_caches(
                 output_tokens=1,
             )
 
-    monkeypatch.setattr(risk, "get_llm", lambda: LLM([Route("scripted", "m")], {"scripted": Scripted()}))
+    async def scripted_llm(_tenant: object) -> LLM:
+        return LLM([Route("scripted", "m")], {"scripted": Scripted()})
+
+    monkeypatch.setattr(risk, "workspace_llm", scripted_llm)
     explained = (await client.post(f"/signals/{signal['id']}/explain", headers=viewer)).json()
     assert explained == {
         "sentences": [{"text": f"It failed [evt:{first_id}].", "event_ids": [first_id]}],

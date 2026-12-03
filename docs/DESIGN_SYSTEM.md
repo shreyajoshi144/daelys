@@ -87,7 +87,9 @@ The collage is 1733×907. Its centre panel spans x 24.9–73.2% and y 11–87.1%
 | Workspace shell | `.sidebar`, `.side-cover`, `.ws`, `.side-link` | Stone sidebar with the workspace card over a crop; the active link is a paper pill with a blue icon |
 | Board | `.lane`, `.items li.risk-*`, `.why` | Lanes on stone; at-risk cards get an ink stripe; the why panel is sticky paper |
 | Public nav | `.nav-pill` | Floating paper pill with the cobalt primary action |
-| Auth and onboarding card | `.paper-card` | Paper on the collage's panel |
+| Auth and onboarding card | `.paper-card` | Paper on the collage's panel; setup, signup and invite screens use it too |
+| Settings | `.settings-grid`, `.choice`, `.meter`, `.copy-link`, `table.members` | AI access as radio cards with a free-tier usage meter; invite link in a copy box shown once |
+| Field help and notices | `.field-help`, `.notice` | Muted help under a field; a cobalt-tint notice for next steps |
 
 ## 6. Landing page
 

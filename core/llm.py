@@ -7,13 +7,15 @@ key fails immediately. A call served by any route other than the first is record
 
 import logging
 import time
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Generic, Protocol, TypeVar
+from typing import Any, Generic, Protocol, TypeVar
 from uuid import UUID
 
 import anthropic
-from pydantic import BaseModel
+import httpx
+from pydantic import BaseModel, ValidationError
 from sqlalchemy import text
 
 from core.config import get_settings
@@ -116,6 +118,80 @@ class AnthropicProvider:
         )
 
 
+class GeminiProvider:
+    """Google's Gemini API over plain HTTP (httpx is already a dependency; no extra SDK).
+
+    The output schema goes in `responseJsonSchema` with every `$ref` inlined; the reply is validated with
+    Pydantic, so a malformed answer is a retryable error like any other provider's."""
+
+    name = "gemini"
+
+    def __init__(
+        self, api_key: str, base_url: str, timeout: float, transport: httpx.AsyncBaseTransport | None = None
+    ) -> None:
+        self._client = httpx.AsyncClient(
+            base_url=base_url, timeout=timeout, transport=transport, headers={"x-goog-api-key": api_key}
+        )
+
+    async def complete(
+        self, model: str, system: str, user: str, output_type: type[T], max_tokens: int
+    ) -> Completion[T]:
+        body = {
+            "systemInstruction": {"parts": [{"text": system}]},
+            "contents": [{"role": "user", "parts": [{"text": user}]}],
+            "generationConfig": {
+                "responseMimeType": "application/json",
+                "responseJsonSchema": json_schema(output_type),
+                "maxOutputTokens": max_tokens,
+            },
+        }
+        try:
+            resp = await self._client.post(f"/v1beta/models/{model}:generateContent", json=body)
+        except httpx.TransportError as exc:
+            raise ProviderError(f"{type(exc).__name__}: {exc}", retryable=True) from exc
+        if resp.status_code != 200:
+            retryable = resp.status_code == 429 or resp.status_code >= 500
+            raise ProviderError(f"HTTP {resp.status_code}: {resp.text[:300]}", retryable=retryable)
+        data = resp.json()
+        candidates = data.get("candidates") or []
+        if not candidates:
+            raise ProviderError(f"no candidates ({data.get('promptFeedback', {})})", retryable=True)
+        finish = candidates[0].get("finishReason")
+        if finish in ("SAFETY", "RECITATION", "PROHIBITED_CONTENT", "BLOCKLIST"):
+            raise ProviderError(f"model refused ({finish})", retryable=True)
+        raw = "".join(p.get("text", "") for p in candidates[0].get("content", {}).get("parts", []))
+        try:
+            parsed = output_type.model_validate_json(raw)
+        except ValidationError as exc:
+            raise ProviderError(f"no valid structured output (finish={finish})", retryable=True) from exc
+        usage = data.get("usageMetadata", {})
+        return Completion(
+            parsed=parsed,
+            input_tokens=int(usage.get("promptTokenCount", 0)),
+            output_tokens=int(usage.get("candidatesTokenCount", 0)),
+        )
+
+
+def json_schema(model: type[BaseModel]) -> dict[str, Any]:
+    """The model's JSON Schema with `$ref`s inlined and titles dropped.
+
+    Gemini wants one self-contained tree."""
+    schema = model.model_json_schema()
+    defs = schema.pop("$defs", {})
+
+    def resolve(node: Any) -> Any:
+        if isinstance(node, dict):
+            if "$ref" in node:
+                return resolve(defs[node["$ref"].rsplit("/", 1)[-1]])
+            return {k: resolve(v) for k, v in node.items() if k != "title"}
+        if isinstance(node, list):
+            return [resolve(v) for v in node]
+        return node
+
+    resolved: dict[str, Any] = resolve(schema)
+    return resolved
+
+
 def parse_routes(spec: str) -> list[Route]:
     routes = []
     for part in (p.strip() for p in spec.split(",")):
@@ -135,13 +211,28 @@ def estimate_cost(model: str, input_tokens: int, output_tokens: int) -> Decimal 
     return (price[0] * input_tokens + price[1] * output_tokens) / Decimal(1_000_000)
 
 
+Quota = Callable[[UUID], Awaitable[None]]
+
+
 class LLM:
-    def __init__(self, routes: list[Route], providers: dict[str, Provider]) -> None:
+    """`key_source` says whose key pays ('deployment', 'free' or 'own'); `quota`, when set, runs before every
+    attempt and raises to stop the call (the free tier's daily caps)."""
+
+    def __init__(
+        self,
+        routes: list[Route],
+        providers: dict[str, Provider],
+        *,
+        key_source: str = "deployment",
+        quota: Quota | None = None,
+    ) -> None:
         missing = {r.provider for r in routes} - providers.keys()
         if missing:
             raise NotConfigured(f"no provider configured for: {', '.join(sorted(missing))}")
         self.routes = routes
+        self.key_source = key_source
         self._providers = providers
+        self._quota = quota
 
     async def structured(
         self,
@@ -156,6 +247,8 @@ class LLM:
     ) -> LLMResult[T]:
         errors: list[str] = []
         for index, route in enumerate(self.routes):
+            if self._quota is not None:
+                await self._quota(tenant_id)
             started = time.perf_counter()
             try:
                 result = await self._providers[route.provider].complete(
@@ -163,7 +256,9 @@ class LLM:
                 )
             except ProviderError as exc:
                 latency = int((time.perf_counter() - started) * 1000)
-                await _record(tenant_id, agent, route, prompt_version, "error", latency, error=str(exc))
+                await _record(
+                    tenant_id, agent, route, prompt_version, "error", latency, self.key_source, error=str(exc)
+                )
                 log.warning("llm.attempt_failed", extra={"route": str(route), "error": str(exc)})
                 if not exc.retryable:
                     raise
@@ -178,6 +273,7 @@ class LLM:
                 prompt_version,
                 status,
                 latency,
+                self.key_source,
                 input_tokens=result.input_tokens,
                 output_tokens=result.output_tokens,
             )
@@ -194,6 +290,7 @@ async def _record(
     prompt_version: str,
     status: str,
     latency_ms: int,
+    key_source: str,
     *,
     input_tokens: int | None = None,
     output_tokens: int | None = None,
@@ -208,8 +305,8 @@ async def _record(
         run_id = await s.scalar(
             text("""
                 INSERT INTO agent_runs (tenant_id, agent, provider, model, prompt_version, input_tokens,
-                    output_tokens, latency_ms, cost_usd, status, error)
-                VALUES (:t, :agent, :provider, :model, :pv, :inp, :out, :lat, :cost, :status, :error)
+                    output_tokens, latency_ms, cost_usd, status, error, key_source)
+                VALUES (:t, :agent, :provider, :model, :pv, :inp, :out, :lat, :cost, :status, :error, :src)
                 RETURNING id
             """),
             {
@@ -224,20 +321,37 @@ async def _record(
                 "cost": cost,
                 "status": status,
                 "error": (error or "")[:2000] or None,
+                "src": key_source,
             },
         )
     return UUID(str(run_id))
 
 
+def providers_for(anthropic_key: str | None, gemini_key: str | None) -> dict[str, Provider]:
+    settings = get_settings()
+    providers: dict[str, Provider] = {}
+    if anthropic_key:
+        providers["anthropic"] = AnthropicProvider(
+            anthropic_key, settings.anthropic_api_base, settings.llm_timeout_seconds
+        )
+    if gemini_key:
+        providers["gemini"] = GeminiProvider(
+            gemini_key, settings.gemini_api_base, settings.llm_timeout_seconds
+        )
+    return providers
+
+
 def get_llm(routes_spec: str | None = None) -> LLM:
+    """The deployment's own keys and routes (LLM_ROUTES).
+
+    Workspaces reach models through core/ai_access.py."""
     settings = get_settings()
     routes = parse_routes(routes_spec or settings.llm_routes)
-    providers: dict[str, Provider] = {}
-    key = settings.anthropic_api_key.get_secret_value() if settings.anthropic_api_key else ""
-    if key:
-        providers["anthropic"] = AnthropicProvider(
-            key, settings.anthropic_api_base, settings.llm_timeout_seconds
-        )
-    elif any(r.provider == "anthropic" for r in routes):
-        raise NotConfigured("ANTHROPIC_API_KEY is not set")
+    providers = providers_for(
+        settings.anthropic_api_key.get_secret_value() if settings.anthropic_api_key else None,
+        settings.gemini_api_key.get_secret_value() if settings.gemini_api_key else None,
+    )
+    for route in routes:
+        if route.provider not in providers:
+            raise NotConfigured(f"{route.provider.upper()}_API_KEY is not set")
     return LLM(routes, providers)

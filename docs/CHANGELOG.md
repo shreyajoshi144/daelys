@@ -3,6 +3,23 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Daelys has not had a tagged release;
 sections are dated by milestone.
 
+## Self-serve teams — 2026-11-26
+
+### Added
+- First-run setup for a team's own copy, signup for a hosted server, single-use invite links with roles, and member
+  management (change role, remove, re-invite to reset a password).
+- Per-workspace AI access: the workspace's own Gemini or Anthropic key (encrypted), the server's keys, or a free
+  tier on the operator's Gemini key with daily caps per workspace and in total.
+- A Gemini provider alongside Anthropic, and a Gemini bench config (`make bench CONFIGS=gemini-2.5-flash`).
+- Free hosting: the job worker can run inside the API process, migrations can run at start, and `render.yaml` is
+  now a free single-service blueprint with a Deploy button in the README.
+- Settings page for owners; 21 new tests (180 in total).
+
+### Changed
+- The paid two-service blueprint moved to `render.standard.yaml`.
+- Public buttons follow what the server offers (setup, demo, signup or sign in) instead of always opening the demo.
+- Scope change CR-07: signup is no longer cut; billing, email and a marketing funnel still are.
+
 ## [Unreleased] — 2026-11-24
 
 ### Added

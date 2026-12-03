@@ -38,6 +38,10 @@ SELECT id, action_type, updated_at FROM proposals WHERE status = 'executing';
 | --- | --- | --- |
 | Reset the demo to the end of week 1 | Projects page → Demo scenario → Reset, or `POST /admin/reset-scenario` | Owner, demo workspaces only |
 | Replay week 2 to watch risk flip | Projects page → Time machine, or `make replay WEEK=week2` | Owner |
+| Invite someone | Settings → Team → Create invite link (single use, 7 days) | Owner |
+| Change a role or remove someone | Settings → Team (a workspace always keeps one owner) | Owner |
+| Reset a forgotten password | Remove the person, then invite the same email again; they keep their history | Owner |
+| Choose AI access | Settings → AI access | Owner |
 | Make someone a project lead | `POST /projects/{id}/leads` | Owner |
 | Map a meeting speaker to a person | Meetings page, or `PUT /speakers` | Lead+ |
 | Retry a meeting extraction | `POST /meetings/{id}/extract` | Lead+ |
@@ -50,7 +54,11 @@ SELECT id, action_type, updated_at FROM proposals WHERE status = 'executing';
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
 | A service shows `Created` but never starts (`docker compose ps`), or `notify` tests fail | Another local project already uses its host port (commonly Mailpit's 1025/8025, or 5432/6379/8000) | Change the matching `*_HOST_PORT` in `.env`, then `make up`. Don't stop the other project |
-| `503 not_configured` on plan, explain, proposals, summaries or Ask | No `ANTHROPIC_API_KEY` | Set it and restart api and worker |
+| "Today's free AI calls are used up" (429) | The free tier's daily cap for the workspace or for the whole server | Wait for midnight UTC, or add the workspace's own key in Settings → AI access. Operators raise the caps with `FREE_TIER_DAILY_CALLS_*` |
+| "Stored key can't be decrypted" | `DAELYS_SECRETS_KEY` changed since the key was saved | Restore the old value, or have the owner paste the key again |
+| `/#/setup` says "Already set up" | The self-hosted copy already has its workspace | Ask its owner for an invite link |
+| `/#/signup` says signup is closed | `DAELYS_MODE` is `self_hosted` | Set `DAELYS_MODE=hosted` to run a server for many teams |
+| `503 not_configured` on plan, explain, proposals, summaries or Ask | The workspace's AI access has no usable key | Settings → AI access: add a key, or set `GEMINI_API_KEY`/`ANTHROPIC_API_KEY` with `LLM_ROUTES` on the server |
 | Audio upload answers 503 | No `NOTIV_PATH` (expected in the production image) | Use labelled transcripts, or run audio locally |
 | GitHub webhooks answer 503 | No `GITHUB_WEBHOOK_SECRET` | Set it to the App's webhook secret |
 | Webhooks answer 401 | The secret doesn't match the App | Copy the secret again; GitHub's delivery log shows the response |
@@ -68,7 +76,7 @@ SELECT id, action_type, updated_at FROM proposals WHERE status = 'executing';
   an inverse event.
 - **Never connect the app as the owner or a superuser.** RLS wouldn't apply.
 - **Restore by branch.** On Neon, restore to a new branch at a timestamp, point a staging deploy at it, verify,
-  then switch ([Onboarding](ONBOARDING.md#1-deploy-render--neon)).
+  then switch ([Onboarding](ONBOARDING.md#1-deploy-and-set-up-the-workspace)).
 
 ## 6. Known limits to tell a team
 

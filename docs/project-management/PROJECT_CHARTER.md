@@ -5,7 +5,7 @@
 | **Project** | Daelys: an AI project manager for launch teams |
 | **Owner and project manager** | Shreya Joshi |
 | **Delivery approach** | Five spec-driven sprints with written acceptance criteria, verification gates and a report each |
-| **Build phase** | 2026-11-04 to 2026-11-25 (see [Milestones](MILESTONES.md)) |
+| **Build phase** | 2026-11-04 to 2026-11-26 (see [Milestones](MILESTONES.md)) |
 | **Status** | Build phase closed; validation phase open ([Closure report](CLOSURE_REPORT.md)) |
 
 ## 1. Purpose
@@ -25,7 +25,7 @@ Each objective has a measure and its result at the end of the build phase. Detai
 | O2 | Never show an unsupported claim | Share of generated sentences without a valid citation that reach a user | Met by design: the citation checker drops them; faithfulness on a live model not yet measured |
 | O3 | Never act without a valid, current approval | Safety suite (11 adversarial cases) | Met: 11/11, gating CI |
 | O4 | Keep every workspace's data isolated | Isolation tests and RLS checks | Met: 8 isolation tests, RLS on every table |
-| O5 | Be ready for a pilot team | Deployed, measured with a live model, independently labelled | **Not met:** needs an API key, accounts and a second labeller ([Roadmap](ROADMAP.md)) |
+| O5 | Be ready for a pilot team | Deployed, measured with a live model, independently labelled | **Not met:** needs a live model run, a deployment and a second labeller ([Roadmap](ROADMAP.md)) |
 
 ## 3. Scope
 
@@ -36,11 +36,12 @@ Each objective has a measure and its result at the end of the build phase. Detai
 4. typed proposals, human approval, exactly-once execution with undo
 5. meetings, summaries, search and duplicates
 6. an evaluation harness, a production image and a web app
+7. self-serve team setup, invites and per-workspace AI access, free to run (added by change CR-07)
 
 **Out of scope (cut on purpose):**
 - Gantt charts, custom fields, sprint velocity, WIP limits
 - built-in chat, presence avatars
-- mobile app, billing, signup funnel
+- mobile app, billing, email
 - Google Calendar OAuth
 - free-text agent actions, model-set risk scores
 
@@ -53,7 +54,7 @@ The reasons are in the [case study](../CASE_STUDY.md#what-i-cut-and-why).
 | Working application (API, worker, web app) | `api/`, `workers/`, `web/` |
 | Risk engine, agents and prompts | `rules/`, `agents/` |
 | Evaluation harness (DaelysBench, 7 suites) | `evaluation/` |
-| Test suite (159 tests against real services) | `tests/` |
+| Test suite (180 tests against real services) | `tests/` |
 | Production image and deployment blueprint | `Dockerfile`, `render.yaml` |
 | Product, engineering and project documentation | `docs/` |
 
@@ -73,9 +74,9 @@ Set before any code, in [`CLAUDE.md`](../../CLAUDE.md), and enforced in every sp
 
 | Item | Status |
 | --- | --- |
-| An Anthropic API key for live model runs | Not available during the build; model features tested with scripted models |
+| A model key for live runs | Not used during the build; model features tested with scripted models. A free Gemini key is now enough (PB-01) |
 | A GitHub App for real webhooks and PR comments | Not created; tested against signed payloads and a local stand-in |
-| Render and Neon accounts for deployment | Not created; production image verified locally |
+| Render and Neon accounts for deployment | Not created yet; both have free plans the blueprint uses (PB-03) |
 | Notiv (the owner's earlier project) for audio transcription | Available locally; optional |
 
 ## 7. Roles (RACI)

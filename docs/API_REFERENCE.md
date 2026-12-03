@@ -13,7 +13,8 @@ running. This page lists every route with who may call it.
 | **Project leads** | Deciding proposals and generating them also requires being an owner or a lead **of the item's project** |
 | **Tenancy** | Every request runs in a transaction with `app.tenant_id` set. Another workspace's IDs return 404 |
 | **Not configured** | A feature whose service isn't configured (model, embeddings, GitHub, SMTP, Notiv) answers `503 {"error": "not_configured", "detail": …}` |
-| **Rate limits** | Login: 10 per minute per client IP and per account (429). Model endpoints (marked ⚡): 20 per minute per workspace |
+| **Rate limits** | Login and invite links: 10 per minute per client IP (login also per account). Signup and setup: 5 per hour per IP. Model endpoints (marked ⚡): 20 per minute per workspace |
+| **Free tier** | A model endpoint on the free tier past its daily cap answers `429 {"error": "free_tier_limit", "detail": …}` |
 | **Body caps** | Briefs and `.ics` 2 MB; webhooks 5 MB; audio 50 MB. Enforced while streaming |
 | **Request IDs** | Every response carries `x-request-id` |
 
@@ -29,6 +30,28 @@ running. This page lists every route with who may call it.
 | DELETE | `/auth/session` | public | Sign out (clears the cookie) |
 | GET | `/auth/me` | any member | Name, role, workspace, whether it's a demo, the workspace clock |
 | GET | `/members` | any member | People in the workspace |
+
+### Setup, signup and invites
+
+| Method | Path | Access | Purpose |
+| --- | --- | --- | --- |
+| GET | `/auth/options` | public | What this server offers: `mode`, `setup_needed`, `signup_open`, `free_tier`, `demo_workspace` |
+| POST | `/auth/setup` | public, self-hosted, only while no workspace exists | Create the first workspace and its owner; signs in |
+| POST | `/auth/signup` | public, hosted only | Create a workspace and its owner; signs in |
+| GET | `/auth/invites/{slug}/{token}` | public | Workspace name, role and email of an open invite |
+| POST | `/auth/invites/accept` | public | Join with name, email and a password; signs in. A removed member invited back keeps their account |
+| GET | `/invites` | owner | Open invites |
+| POST | `/invites` | owner | Create a single-use, 7-day invite (`role`, optional `email`); the token is in this response only |
+| DELETE | `/invites/{invite_id}` | owner | Revoke an open invite |
+| PUT | `/members/{user_id}/role` | owner | Change a role; the last owner can't be demoted |
+| DELETE | `/members/{user_id}` | owner | Remove access at once; history keeps their name |
+
+### Settings
+
+| Method | Path | Access | Purpose |
+| --- | --- | --- | --- |
+| GET | `/settings/ai` | owner | Mode, provider, model, key hint, the modes this server offers, free-tier use today |
+| PUT | `/settings/ai` | owner | Choose `deployment`, `free` or `own` (with `provider`, optional `model` and `api_key`); the key is stored encrypted and never returned |
 
 ### Events and work items
 

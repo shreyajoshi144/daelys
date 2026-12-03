@@ -60,4 +60,4 @@ web:
 	@echo "Web app: http://localhost:$(or $(API_HOST_PORT),8000)/  (served by the api service; no build step)"
 
 bench:
-	$(BENCH_RUN) python -m evaluation.run --suite $(or $(SUITE),all)
+	$(BENCH_RUN) python -m evaluation.run --suite $(or $(SUITE),all) $(if $(CONFIGS),--configs $(CONFIGS))

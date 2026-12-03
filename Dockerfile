@@ -26,4 +26,7 @@ USER daelys
 EXPOSE 8000
 # PORT is set by hosts like Render. Which proxies are trusted for X-Forwarded-For comes from FORWARDED_ALLOW_IPS
 # (uvicorn's default is 127.0.0.1 only), so per-IP login rate limits see the real client behind the load balancer.
-CMD ["sh", "-c", "exec uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers"]
+# MIGRATE_ON_START runs migrations as the owner first (free hosting has no pre-deploy step); the owner URL is then
+# removed from the environment, so the running app never holds owner credentials. SEED_DEMO_ON_START loads the
+# Tiffin Box demo (idempotent).
+CMD ["sh", "-c", "if [ \"$MIGRATE_ON_START\" = true ]; then alembic upgrade head || exit 1; fi; unset DATABASE_URL; if [ \"$SEED_DEMO_ON_START\" = true ]; then python -m core.seed || exit 1; fi; exec uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers"]

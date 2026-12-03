@@ -3,7 +3,7 @@ import { Icon, initials } from "./icons.js";
 import { html, useEffect, useLiveUpdates, useLoad, useState } from "./lib.js";
 import { Crop } from "./ui.js";
 
-const SECTIONS = { projects: "Projects", proposals: "Proposals", meetings: "Meetings", ask: "Ask Daelys", audit: "Audit log", events: "Event" };
+const SECTIONS = { projects: "Projects", proposals: "Proposals", meetings: "Meetings", ask: "Ask Daelys", audit: "Audit log", events: "Event", settings: "Settings" };
 const HEALTH_CLASS = { "At risk": "at_risk", Watch: "watch", "On track": "ok" };
 
 function SideLink({ href, icon, label, on, count }) {
@@ -52,6 +52,7 @@ export function Shell({ me, route, onSignOut, children }) {
           <${SideLink} href="#/proposals" icon="inbox" label="Proposals" on=${section === "proposals"} count=${pendingCount} />
           <${SideLink} href="#/meetings" icon="mic" label="Meetings" on=${section === "meetings"} />
           ${canEdit && html`<${SideLink} href="#/audit" icon="shield" label="Audit log" on=${section === "audit"} />`}
+          ${me.role === "owner" && html`<${SideLink} href="#/settings" icon="settings" label="Settings" on=${section === "settings"} />`}
 
           <div class="side-section">Projects</div>
           ${(projects.data || []).map((p) => {

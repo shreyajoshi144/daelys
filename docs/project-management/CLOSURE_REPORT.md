@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | **Project** | Daelys |
-| **Phase closed** | Build (milestones M1 to M7), 2026-11-04 to 2026-11-25 |
+| **Phase closed** | Build (milestones M1 to M8), 2026-11-04 to 2026-11-26 |
 | **Prepared by** | Shreya Joshi, owner and project manager |
 | **Outcome** | The full product loop is built and tested. Validation (live model, deployment, pilot) is open, blocked on external accounts and people |
 
@@ -15,8 +15,11 @@ spec-driven sprints, the build phase delivered the whole loop:
 
 > Brief → Plan → Signals → Risk → Explanation → Proposal → **Approval** → Action + Audit
 
-Every functional requirement that doesn't depend on an external account is met. The test suite has 159 tests
-(158 passed, 1 skipped), with 83% coverage. The risk suite flags every labelled slip, on average 2.64 days before
+Teams can also start without the builder: a team deploys its own copy for free, sets up its workspace, invites
+people by link and chooses whose AI key is used, including a capped free tier (M8).
+
+Every functional requirement that doesn't depend on an external account is met. The test suite has 180 tests
+(179 passed, 1 skipped), with 83% coverage, and CI passed on the first push. The risk suite flags every labelled slip, on average 2.64 days before
 the due date. The safety suite passes 11 of 11 adversarial cases and gates CI.
 
 What is **not** done is the evidence that it works in the real world:
@@ -26,7 +29,7 @@ What is **not** done is the evidence that it works in the real world:
 - a real GitHub integration
 - a pilot
 
-Each is a blocked backlog item with a named dependency. This report closes the build phase and hands those items to
+Each is a backlog item with a named dependency, and none of them needs money any more. This report closes the build phase and hands those items to
 a validation phase.
 
 ## 2. Objectives versus outcomes
@@ -37,16 +40,16 @@ a validation phase.
 | O2 | Never show an unsupported claim | The citation checker drops uncited sentences by construction | Yes by design; live faithfulness unmeasured |
 | O3 | Never act without a valid, current approval | Safety suite 11/11, gating CI | Yes |
 | O4 | Keep every workspace's data isolated | RLS on every table; 8 isolation tests | Yes |
-| O5 | Be ready for a pilot team | Not deployed, not measured live, labels are drafts | **No** |
+| O5 | Be ready for a pilot team | Teams can set themselves up for free, but it isn't deployed or measured live, and labels are drafts | **No** |
 
 ## 3. Scope
 
 | | Count | Detail |
 | --- | --- | --- |
-| Functional requirements met | 35 of 37 | Of these, 11 are tested with scripted models or local stand-ins and await live credentials ([PRD](PRD.md#5-functional-requirements)) |
+| Functional requirements met | 43 of 45 | Of these, 13 are tested with scripted models, local stand-ins or in configuration, and await live credentials or a deployment ([PRD](PRD.md#5-functional-requirements)) |
 | Not met | 2 | FR-35 deployed URL; FR-36 fresh-clone check |
-| Non-functional requirements met | 7 of 8 | NFR-07 accessibility partly met (two text colours below AA) |
-| Cut on purpose | 10 features | Gantt charts, custom fields, sprint velocity, WIP limits, chat, presence avatars, mobile, billing, signup funnel, Google Calendar OAuth |
+| Non-functional requirements met | 8 of 9 | NFR-07 accessibility partly met (two text colours below AA) |
+| Cut on purpose | 10 features | Gantt charts, custom fields, sprint velocity, WIP limits, chat, presence avatars, mobile, billing, email, Google Calendar OAuth |
 
 ## 4. Schedule
 
@@ -59,6 +62,7 @@ a validation phase.
 | M5 Meetings, summaries, search, ship-ready | 2026-11-09 | 2 of 4; the rest need accounts |
 | M6 Pre-push audit | 2026-11-19 | All findings fixed |
 | M7 Redesign and documentation | 2026-11-25 | Done |
+| M8 Self-serve teams and free hosting | 2026-11-26 | Done; the deploy itself is M10 |
 
 Detail: [Milestones](MILESTONES.md).
 
@@ -72,6 +76,7 @@ Detail: [Milestones](MILESTONES.md).
 | CR-04 | Replaced the first redesign's reference image with an AI-generated one | The original's licence was unclear | No licensed third-party imagery in the product |
 | CR-05 | Removed dark mode | The workspace should look like the landing page and sign-in | Light only; one set of colours to maintain |
 | CR-06 | Added project-management documentation | To make scope, delivery and quality reviewable | This folder |
+| CR-07 | Reversed the "signup funnel" cut: self-serve setup, signup, invites, per-workspace AI keys, a capped free tier, free hosting | No team could use Daelys without the builder, and nobody should have to pay to try it | Milestone M8 (D-02); billing, email and a marketing funnel stay cut |
 
 ## 6. Quality summary
 
@@ -79,10 +84,10 @@ Full detail: [QA report](QA_REPORT.md).
 
 | Measure | Result |
 | --- | --- |
-| Tests | 159: 158 passed, 1 skipped (needs macOS speech tools) |
+| Tests | 180: 179 passed, 1 skipped (needs macOS speech tools) |
 | Coverage | 83% |
 | Lint, types, dependency audit | Clean |
-| Defects found outside the test suite | 12, all fixed with a regression test or guard |
+| Defects found outside the test suite | 13, all fixed with a regression test or guard |
 | Open functional defects | 0 |
 | Model-dependent bench suites | Not run (no key) |
 
@@ -94,8 +99,9 @@ calls were scripted in tests, because no API key was available. Model cost per s
 
 ## 8. Risks at closure
 
-Of 17 registered risks: 8 mitigated, 8 open, 1 closed. All 8 open risks are about real-world evidence or delivery
-dependencies, not code. Detail: [Risk register](RISK_REGISTER.md).
+Of 24 registered risks: 12 mitigated, 10 open, 2 closed. The open risks are about real-world evidence (live model
+quality, labels, deployment, GitHub), plus two smaller gaps from M8: no email verification on signup and no audit
+rows for settings changes. Detail: [Risk register](RISK_REGISTER.md).
 
 ## 9. Lessons learned
 
@@ -107,6 +113,7 @@ dependencies, not code. Detail: [Risk register](RISK_REGISTER.md).
 | Reporting `n/a` without a key | Every published number stays defensible | Repeat |
 | The worst bugs (a 239-day slip, a blank screen, silent loss of live updates) were found by using the app, not by the tests | Green tests aren't a working product | Change: walk through the app in a browser at the end of every sprint, not only the last |
 | Mixing real time and scenario time caused the biggest demo bug | Write down which clock every component uses | Change: decide clocks in the design, not after a bug |
+| Teams couldn't start without me until M8 | A product nobody can adopt without its builder isn't finished, however good the core loop is | Change: test the path from "never heard of it" to "my team uses it" before calling a phase done |
 | External dependencies (key, App, hosting) were never obtained | They blocked the last exit criterion of four milestones | Change: secure accounts in week one, before they are on the critical path |
 | Datasets were drafted by the builder | Scores on them can't prove much | Change: recruit a labeller at the start |
 
@@ -125,17 +132,18 @@ dependencies, not code. Detail: [Risk register](RISK_REGISTER.md).
 
 | Item | Backlog | Blocked on |
 | --- | --- | --- |
-| Live-model bench run | PB-01 | An Anthropic API key |
+| Live-model bench run | PB-01 | A model key (a free Gemini key is enough) |
 | Independent labels, full datasets | PB-02 | A second labeller; recorded meetings |
-| Deployment and stranger test | PB-03 | Render and Neon accounts |
-| Repository, CI, fresh-clone check | PB-04 | A GitHub repository |
+| Deployment and stranger test | PB-03 | Free Render and Neon accounts |
+| Fresh-clone check and secret scan (pushed; CI green) | PB-04 | — |
+| Audit rows for settings and team changes | PB-15 | — |
 | GitHub App end to end | PB-05 | A GitHub App |
 | Two-week pilot | PB-06 | PB-03 |
 
 ## 12. Sign-off
 
 The build phase is closed: everything that could be built and verified without external accounts is built and
-verified, and everything that couldn't is recorded with its blocker. The validation phase starts when PB-01 to PB-05
-are unblocked.
+verified, and everything that couldn't is recorded with its blocker. The validation phase starts with PB-01 and
+PB-03, which now need only free accounts and a free key.
 
-— Shreya Joshi, 2026-11-25
+— Shreya Joshi, 2026-11-26

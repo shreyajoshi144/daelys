@@ -44,7 +44,7 @@ flowchart LR
 
 | Person | Role in Daelys | What they do |
 | --- | --- | --- |
-| **Launch lead or engineering manager** | `owner` | Sets up projects, accepts plans, approves any fix, makes people project leads, resets the demo |
+| **Launch lead or engineering manager** | `owner` | Sets up the workspace, invites the team, chooses AI access, sets up projects, accepts plans, approves any fix, makes people project leads, resets the demo |
 | **Team lead** | `lead` (and project lead) | Generates plans and proposals, approves fixes for their projects, maps meeting speakers, reads the audit log |
 | **Engineer** | `member` | Reads the board and the why, uploads meeting transcripts, comments on tasks, asks questions |
 | **Stakeholder** | `viewer` | Reads the board, health and summaries. Can't see meeting transcripts |
@@ -67,6 +67,8 @@ flowchart LR
 | **Time machine** | The board as it was at any moment, and replays of a scenario into a copy of the workspace | `rules/engine.py`, `core/sandbox.py` |
 | **Audit log** | Every proposal step and action, by person or agent | `GET /audit` |
 | **Live updates** | The board refreshes when risk changes, through Postgres `NOTIFY` and server-sent events | `core/realtime.py` |
+| **Team setup** | A team's own copy is set up by its first visitor; a hosted server lets anyone create a workspace. Owners invite people with single-use links and manage roles | `core/workspaces.py` |
+| **AI access** | Each workspace chooses its own Gemini or Anthropic key (encrypted), the server's keys, or a free tier with daily limits | `core/ai_access.py` |
 
 ## Approval tiers
 
@@ -83,7 +85,10 @@ default); tier 3 always needs a person.
 | Screen | Route | Purpose |
 | --- | --- | --- |
 | Landing | `#/` | What Daelys is, the real board with numbered callouts, principles, capabilities |
-| Sign in | `#/login`, `#/login/<workspace>` | Workspace, email and password. Invite-only, so "Need access?" explains how access works |
+| Set up | `#/setup` | A new self-hosted copy: create the workspace and its owner |
+| Create a workspace | `#/signup` | A hosted server: anyone creates a workspace |
+| Join | `#/join/<workspace>/<token>` | Accept an invite: name, email, a new password |
+| Sign in | `#/login`, `#/login/<workspace>` | Workspace, email and password; links to setup, signup or the demo, depending on the server |
 | Onboarding | after the first sign-in | Three skippable steps: welcome, where risk comes from, who approves |
 | Projects | `#/projects` | Greeting, workspace health, project cards, demo reset and time machine for owners |
 | Project board | `#/projects/<id>` | Lanes of tasks with risk tags, the why panel, weekly summaries, dependency graph |
@@ -92,6 +97,7 @@ default); tier 3 always needs a person.
 | Meetings | `#/meetings`, `#/meetings/<id>` | Upload transcripts or audio, see extracted items with their lines, map speakers |
 | Ask | `#/ask` | Questions answered with sources |
 | Audit log | `#/audit` | Owners and leads only |
+| Settings | `#/settings` | Owners: AI access and the team (invites, roles, removal) |
 | Event | `#/events/<id>` | One piece of evidence, as recorded |
 
 The look is described in [Design system](DESIGN_SYSTEM.md).
@@ -100,7 +106,7 @@ The look is described in [Design system](DESIGN_SYSTEM.md).
 
 - No Gantt charts, custom fields, sprint velocity or WIP limits. Daelys sits on top of GitHub; it isn't a tracker.
 - No built-in chat or presence avatars. It reads conversations; it doesn't host them.
-- No mobile app, billing or signup funnel. Workspaces are invite-only.
+- No mobile app, billing or email. Invites are links the owner shares; a forgotten password is reset by re-inviting.
 - No Google Calendar OAuth. Calendars come in as read-only `.ics` uploads.
 - No free-text actions, and no model-set risk scores.
 - No speaker diarization for audio meetings. Owners come from labelled transcripts or a speaker mapping.

@@ -34,10 +34,10 @@ Daelys was planned and delivered as a project, and every artifact is in
 | Document | What it shows |
 | --- | --- |
 | [Project charter](docs/project-management/PROJECT_CHARTER.md) | Objectives, scope, constraints, roles and governance |
-| [PRD](docs/project-management/PRD.md) | 37 functional and 8 non-functional requirements, each with its status |
-| [Roadmap](docs/project-management/ROADMAP.md) and [milestones](docs/project-management/MILESTONES.md) | Seven milestones delivered with exit criteria; what comes next |
+| [PRD](docs/project-management/PRD.md) | 45 functional and 9 non-functional requirements, each with its status |
+| [Roadmap](docs/project-management/ROADMAP.md) and [milestones](docs/project-management/MILESTONES.md) | Eight milestones delivered with exit criteria; what comes next |
 | [Product backlog](docs/project-management/PRODUCT_BACKLOG.md) | User stories, definition of done, open backlog, technical debt |
-| [Risk register](docs/project-management/RISK_REGISTER.md) | 17 risks with mitigation and status, and the issues that happened |
+| [Risk register](docs/project-management/RISK_REGISTER.md) | 24 risks with mitigation and status, and the issues that happened |
 | [QA report](docs/project-management/QA_REPORT.md) | Test strategy, requirements coverage, results and defect log |
 | [Closure report](docs/project-management/CLOSURE_REPORT.md) | Objectives vs outcomes, scope changes, lessons learned, handover |
 
@@ -94,6 +94,31 @@ The web app is React 18 + `htm` in plain JavaScript: vendored, no build step, se
 It runs locally with Docker Compose, deploys with a Render blueprint and Neon Postgres, and CI runs on GitHub
 Actions.
 
+## Use it for your team
+
+Daelys runs without anyone from this project being involved, and it costs nothing to try.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/shreyajoshi144/daelys)
+
+1. **Deploy your own copy** with the button, on Render's free plan with a free Neon Postgres database
+   ([step by step](docs/DEPLOYMENT.md#deploy-your-teams-own-copy-free)).
+2. **Open it and set up your workspace.** The first visitor creates the team's workspace and becomes its owner.
+3. **Invite your team** from Settings → Team: each invite is a single-use link with a role (lead, member, viewer).
+4. **Choose how Daelys reaches an AI model** in Settings → AI access:
+
+| Option | Who pays | Notes |
+| --- | --- | --- |
+| Your own API key (Gemini or Anthropic) | Your provider bills you directly | Stored encrypted; only the last four characters are ever shown |
+| This server's keys | Whoever deployed the server | For your own copy: set `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` when deploying |
+| Free tier | The server's operator, on Google's free Gemini tier | Daily limits per workspace and in total. Google's free tier may use requests to improve its products, so use your own key for confidential work |
+
+Everything except the AI features (the board, risk, evidence, approvals, audit, meetings from transcripts) works
+with no key at all.
+
+**One server for many teams instead:** set `DAELYS_MODE=hosted` and anyone can create a workspace at `/#/signup`.
+Add `FREE_TIER_GEMINI_API_KEY` to offer the capped free tier. Without a billing account on that key, Google
+refuses requests past its quota rather than charging.
+
 ## Run it locally
 
 **You need** Docker with Compose v2 and `make`. Everything runs in containers; Python 3.11 is only needed to run
@@ -104,7 +129,7 @@ cp .env.example .env      # set JWT_SECRET (32+ chars) and SEED_USER_PASSWORD; c
 make up && make migrate && make seed
 ```
 
-Open `http://localhost:8000` (or your `API_HOST_PORT`). Click **Try the demo**, then sign in to workspace
+Open `http://localhost:8000` (or your `API_HOST_PORT`). Click **Open the demo**, then sign in to workspace
 `tiffin-box` as `meera@tiffinbox.example` with your `SEED_USER_PASSWORD`. The demo starts at the end of week 1, on
 track. Projects → **Time machine** replays weeks 1–2 into a copy of the workspace (`tiffin-box-replay-…`, same
 login), where you can watch the launch flip to **At risk**. **Reset scenario** puts the demo back to week 1.
@@ -120,7 +145,8 @@ containers, Compose builds them from `POSTGRES_PASSWORD` and `DAELYS_APP_PASSWOR
 | `make lint`, `make audit`, `make cov` | ruff + mypy; pip-audit + gitleaks; coverage |
 
 Optional keys:
-- `ANTHROPIC_API_KEY`: planning, explanations, proposals, meeting extraction, summaries, Ask.
+- `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` (with `LLM_ROUTES`): planning, explanations, proposals, meeting
+  extraction, summaries, Ask. Workspaces can also save their own key in Settings (needs `DAELYS_SECRETS_KEY`).
 - `VOYAGE_API_KEY`: vector search. Without it, search is lexical and says so.
 - GitHub App credentials: webhooks, backfill, PR comments.
 
@@ -135,9 +161,9 @@ The interactive API reference is at `/docs` on a running server.
 
 ## Quality, in numbers
 
-- **159 tests** (149 test functions, some parametrised), all against real Postgres, Redis and Mailpit: 158 pass
-  and 1 needs macOS speech tools. Coverage is 83% (2026-11-25).
-- `ruff` and `mypy` are clean across 92 source files, and `pip-audit` finds no known vulnerabilities.
+- **180 tests** (165 test functions, some parametrised), all against real Postgres, Redis and Mailpit: 179 pass
+  and 1 needs macOS speech tools. Coverage is 83% (2026-11-26).
+- `ruff` and `mypy` are clean across 97 source files, and `pip-audit` finds no known vulnerabilities.
 - About 7.8k lines of application Python, 1.3k of evaluation code, 4.1k of tests, 1.8k lines of JavaScript and 9
   versioned prompts.
 - Full detail: [QA report](docs/project-management/QA_REPORT.md).
@@ -241,13 +267,15 @@ the system and its author agree; independent labels are on the roadmap.
 | Proposals, approval tiers, exactly-once executor, audit, undo | Built and tested; safety suite 11/11 |
 | Meetings (labelled transcripts, Notiv audio), summaries, duplicates, Ask, comments, `.ics` | Built and tested with scripted models |
 | Web app: landing, sign-in, sidebar workspace, mobile | Built and checked in the browser |
+| Self-serve teams: first-run setup, signup, invite links, members, AI access settings, free tier caps | Built and tested; checked in the browser |
+| Gemini provider | Built and tested against a stand-in of the API; not yet run with a live key |
 | GitHub integration | Real code path, tested against signed payloads and a local GitHub stand-in; needs a GitHub App for end-to-end |
 | Email (`notify`) | Goes to the local Mailpit sandbox, never a real inbox |
-| Live LLM quality (plans, extraction, Hinglish vs English, faithfulness, cost) | **Not measured yet**: needs an API key |
-| Deployment | **Not deployed yet**: production image verified locally. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
+| Live LLM quality (plans, extraction, Hinglish vs English, faithfulness, cost) | **Not measured yet**: needs a key (a free Gemini key works: `make bench CONFIGS=gemini-2.5-flash`) |
+| Deployment | **Not deployed yet**: free blueprint and Deploy button ready; production image verified locally. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 
 Deliberately not built: Gantt charts, custom fields, sprint velocity, WIP limits, built-in chat, mobile app,
-billing, signup funnel, presence avatars, Google Calendar OAuth.
+billing, email (verification, password-reset mail), presence avatars, Google Calendar OAuth.
 
 ### Known limitations
 

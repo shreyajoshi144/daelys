@@ -1,21 +1,20 @@
 # Onboarding a new team
 
-## 1. Deploy (Render + Neon)
+## 1. Deploy and set up the workspace
 
-1. **Neon:** create a project (Postgres 16). Enable extensions are installed by the migration (`vector`, `pg_trgm`);
-   the owner role must be allowed to create them (Neon's default owner can).
-2. Create the app role password: pick a strong value for `DAELYS_APP_PASSWORD`. The first migration creates
-   `daelys_app` (NOSUPERUSER, NOBYPASSRLS) and sets that password.
-3. Connection strings (both with `?ssl=require`):
-   `DATABASE_URL=postgresql+asyncpg://<owner>:<pw>@<host>/<db>` (migrations only) and
-   `APP_DATABASE_URL=postgresql+asyncpg://daelys_app:<DAELYS_APP_PASSWORD>@<host>/<db>` (everything else).
-4. **Render:** New → Blueprint → this repo (`render.yaml`). Fill every `sync: false` value, and copy the same values
-   into the `daelys-shared` env group for the worker. The api's pre-deploy command runs `alembic upgrade head`.
-5. Seed or create the first owner (`python -m core.seed` for the demo; for a real team, insert the owner via a
-   one-off job, then use the app).
-6. Check `/health` → `{"status":"ok"}`.
-7. **Point-in-time restore:** Neon console → your project → Branches → *Restore* (choose a timestamp). Restore into
-   a new branch first, point a staging deploy at it, verify, then switch.
+1. **Deploy** your team's copy for free: [Deployment](DEPLOYMENT.md#deploy-your-teams-own-copy-free). Check that
+   `/health` returns `{"status": "ok", ...}`.
+2. **Set up.** Open the URL → **Set up Daelys**: workspace name, address (people sign in with it), your name, email
+   and password. You become the owner, and setup closes for everyone else.
+3. **Invite people.** Settings → Team → choose a role (lead, member or viewer) and, optionally, the person's email
+   so only they can use the link → **Create invite link** → send it. Links work once and expire after 7 days. Make
+   people project leads with `POST /projects/{id}/leads`.
+4. **Choose AI access.** Settings → AI access: your own Gemini or Anthropic key (encrypted; only the last four
+   characters are shown again), this server's keys, or the free tier if the server offers one.
+5. **Someone forgot their password?** There's no email on free hosting. Remove them in Settings → Team and send a
+   new invite to the same email: they choose a new password and keep their history.
+6. **Point-in-time restore:** Neon console → Branches → *Restore* to a timestamp, into a new branch first; point a
+   staging deploy at it, verify, then switch.
 
 ## 2. GitHub App: permissions and why
 

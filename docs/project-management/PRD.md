@@ -4,7 +4,7 @@
 | --- | --- |
 | **Product** | Daelys |
 | **Owner** | Shreya Joshi |
-| **Version** | 1.0: requirements as built at the end of the build phase (2026-11-25) |
+| **Version** | 1.1: adds self-serve teams (FR-38 to FR-45, NFR-09), 2026-11-26 |
 | **Sources** | The five sprint specs ([`docs/process/sprints/`](../process/sprints/)) and the project rules ([`CLAUDE.md`](../../CLAUDE.md)) |
 | **Status of each requirement** | From the sprint reports and the [QA report](QA_REPORT.md) |
 
@@ -130,6 +130,19 @@ credentials), **Not met**.
 | FR-36 | Fresh clone works with only `.env` filled in | Must | 5 | **Not verified:** no repository pushed yet |
 | FR-37 | One connected web journey: landing, sign-in, onboarding, workspace | Should | 5, redesign | Met |
 
+### Self-serve teams (M8, scope change CR-07)
+
+| ID | Requirement | Priority | Sprint | Status |
+| --- | --- | --- | --- | --- |
+| FR-38 | A new self-hosted copy is set up by its first visitor, then setup closes | Must | M8 | Met |
+| FR-39 | A hosted server lets anyone create a workspace, rate-limited per address | Should | M8 | Met |
+| FR-40 | Single-use invite links with a role and optional email, expiring after 7 days, stored as hashes | Must | M8 | Met |
+| FR-41 | Owners change roles and remove people; the last owner is protected; re-inviting restores an account | Must | M8 | Met |
+| FR-42 | Each workspace chooses its own key (encrypted), the server's keys, or the free tier | Must | M8 | Met |
+| FR-43 | Free-tier daily caps per workspace and in total, refusing when the counter is unavailable | Must | M8 | Met |
+| FR-44 | Gemini as a second model provider | Should | M8 | Met: stand-in |
+| FR-45 | Everything runs on one free web service, with a Deploy button | Should | M8 | Met in configuration; not deployed (FR-35) |
+
 ## 6. Non-functional requirements
 
 | ID | Area | Requirement | Status |
@@ -141,6 +154,7 @@ credentials), **Not met**.
 | NFR-05 | Observability | Every model call and action recorded; JSON logs without secrets or transcripts; request IDs; health check | Met |
 | NFR-06 | Maintainability | Lint and type checks clean; versioned prompts; every decision recorded with its reason | Met |
 | NFR-07 | Accessibility | Keyboard focus, reduced motion, WCAG AA text contrast | Partly met: two secondary text colours are below AA ([Design system](../DESIGN_SYSTEM.md#7-accessibility)) |
+| NFR-09 | Cost | Free to run and to try; free-tier use capped below the operator's free quota | Met |
 | NFR-08 | Scale | A handful of teams per deployment | Met at demo scale; not load-tested |
 
 ## 7. Success metrics

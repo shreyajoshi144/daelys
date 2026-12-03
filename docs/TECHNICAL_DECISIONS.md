@@ -278,3 +278,40 @@ invented customers or metrics. Sign-in is invite-only (signup is on the cut list
 Optional extra `meetings`: faster-whisper, av, opencv-python-headless (Notiv's transcription import chain), plus
 ffmpeg in the image (`INSTALL_MEETINGS`). Postgres extension pg_trgm. On macOS the OpenCV and PyAV wheels each
 bundle FFmpeg and print a duplicate-class warning at import (same as in Notiv); Linux images are unaffected.
+
+## D-02 Self-serve teams, per-workspace AI access and free hosting (2026-11-26)
+Recorded as scope change CR-07 in the [closure report](project-management/CLOSURE_REPORT.md#5-scope-changes): a team
+must be able to start using Daelys without the builder, and nobody should have to pay to try it.
+- **Two ways to run, one codebase.** `DAELYS_MODE=self_hosted` (a team's own copy): the first visitor creates the
+  only workspace at `#/setup`, then setup closes. `DAELYS_MODE=hosted`: anyone creates a workspace at `#/signup`.
+  The "signup funnel" stays cut in the sense the blueprint meant: no marketing funnel, billing or email
+  verification, only a form that creates a workspace and its owner.
+- **Invites instead of email.** Free hosting has no email, so an owner creates a single-use, 7-day invite link with a
+  role and sends it however they like. Only a SHA-256 of the token is stored. Removing someone deletes the
+  membership and the password but keeps the user row, so their name stays on past events; inviting them back
+  reactivates the same account. That is also how a forgotten password is reset.
+- **Per-workspace AI access** (`core/ai_access.py`): *deployment* (the server's keys; self-hosted only, so a hosted
+  server never lends its own key), *free* (the operator's Gemini key) or *own* (the workspace's key).
+  - Every model call records `key_source` in `agent_runs`.
+  - Own keys are encrypted with Fernet from `cryptography`, keyed by the SHA-256 of `DAELYS_SECRETS_KEY`. The API
+    returns only the last four characters.
+- **Free tier caps** (Redis counters, reset at midnight UTC): one per workspace and one in total, set below
+  Google's free quota.
+  - The cap is checked before every attempt, not every request.
+  - If Redis is unreachable the free tier refuses calls, because the operator must never be billed when a counter
+    is down. Login rate limits do the opposite and fail open.
+  - Background duplicate suggestions are skipped on the free tier, so a scenario replay can't spend a workspace's
+    daily calls.
+- **Gemini over plain HTTP** (`GeminiProvider`): `httpx` was already a dependency, so no Google SDK. The Pydantic
+  schema is sent as `responseJsonSchema` with `$ref`s inlined, and the reply is validated like any provider's. It is
+  tested against a stand-in of the API; a live key hasn't been used yet.
+- **Free hosting.** Render's free plan has no background workers or pre-deploy step.
+  - `RUN_WORKER_IN_API` runs the arq worker inside the API process.
+  - `MIGRATE_ON_START` runs migrations as the owner at container start, then unsets `DATABASE_URL`, so the running
+    app still never holds owner credentials (A-01).
+  - `render.yaml` is now the free single-service blueprint behind the Deploy button; the paid two-service layout
+    moved to `render.standard.yaml`.
+
+## Dependencies after D-02
+No new packages. `cryptography` was already installed (PyJWT uses it for the GitHub App's RS256 tokens); Daelys
+now imports it directly for Fernet.

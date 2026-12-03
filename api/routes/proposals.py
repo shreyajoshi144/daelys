@@ -13,9 +13,10 @@ from api.deps import AnyMember, LeadOrOwner, LeadPrincipal
 from api.schemas import ApproveIn, GenerateOut, RejectIn
 from core import queue
 from core.actions import InvalidAction, preview
+from core.ai_access import workspace_llm
 from core.config import get_settings
 from core.db import tenant_tx
-from core.llm import LLMUnavailable, ProviderError, get_llm
+from core.llm import LLMUnavailable, ProviderError
 from core.proposals import Conflict, NotAllowed, ProposalNotFound, approve, can_decide, reject, store
 from core.ratelimit import allow
 from workers.execute import UndoRefused, undo
@@ -85,7 +86,7 @@ async def generate(item_id: UUID, principal: LeadPrincipal) -> GenerateOut:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="too many proposal requests"
         )
-    llm = get_llm()  # NotConfigured -> 503
+    llm = await workspace_llm(principal.tenant_id)  # NotConfigured -> 503
     try:
         result = await run_proposer(llm, principal.tenant_id, item_id)
     except (LLMUnavailable, ProviderError) as exc:

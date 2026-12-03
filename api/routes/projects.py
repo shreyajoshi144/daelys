@@ -24,10 +24,11 @@ from api.schemas import (
     ProjectOut,
 )
 from core import queue
+from core.ai_access import workspace_llm
 from core.briefs import MAX_BYTES, UnsupportedBrief, chunk_text, embed, extract_text, store_brief
 from core.config import get_settings
 from core.db import tenant_tx
-from core.llm import LLMUnavailable, ProviderError, get_llm
+from core.llm import LLMUnavailable, ProviderError
 from core.plans import DraftAlreadyAccepted, DraftNotFound, accept_draft, save_draft
 from core.ratelimit import allow
 from core.security import Principal, Role
@@ -220,7 +221,7 @@ async def generate_plan(project_id: UUID, body: PlanRequest, principal: LeadPrin
         )
     if brief is None:
         raise _NOT_FOUND
-    llm = get_llm()  # raises NotConfigured -> 503 when no key is set
+    llm = await workspace_llm(principal.tenant_id)  # raises NotConfigured -> 503 when no key is set
     try:
         result = await plan_from_brief(llm, principal.tenant_id, brief)
     except (LLMUnavailable, ProviderError) as exc:

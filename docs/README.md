@@ -5,9 +5,9 @@
 | Read this | To learn |
 | --- | --- |
 | [Project charter](project-management/PROJECT_CHARTER.md) | Purpose, objectives, scope, constraints, roles (RACI), governance |
-| [PRD](project-management/PRD.md) | Users, goals, 37 functional and 8 non-functional requirements with status, success metrics |
+| [PRD](project-management/PRD.md) | Users, goals, 45 functional and 9 non-functional requirements with status, success metrics |
 | [Roadmap](project-management/ROADMAP.md) | Now, next and later |
-| [Milestones](project-management/MILESTONES.md) | M1–M7 delivered with exit criteria and results; M8–M10 upcoming |
+| [Milestones](project-management/MILESTONES.md) | M1–M8 delivered with exit criteria and results; M9–M11 upcoming |
 | [Product backlog](project-management/PRODUCT_BACKLOG.md) | Epics, user stories, definition of done, open backlog, technical debt |
 | [Risk register](project-management/RISK_REGISTER.md) | Risks, mitigations, issues, heat map |
 | [QA report](project-management/QA_REPORT.md) | Test strategy, requirements coverage, results, defect log, what isn't verified |

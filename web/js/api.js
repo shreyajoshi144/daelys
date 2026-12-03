@@ -9,7 +9,8 @@ export class ApiError extends Error {
 }
 
 const MESSAGES = {
-  not_configured: "This needs server configuration first: ",
+  not_configured: "This needs setting up first: ",
+  free_tier_limit: "",
 };
 
 async function request(method, path, { json, body, contentType } = {}) {
@@ -43,6 +44,18 @@ export const api = {
   login: (tenant, email, password) => request("POST", "/auth/session", { json: { tenant, email, password } }),
   logout: () => request("DELETE", "/auth/session"),
   me: () => request("GET", "/auth/me"),
+  options: () => request("GET", "/auth/options"),
+  setup: (body) => request("POST", "/auth/setup", { json: body }),
+  signup: (body) => request("POST", "/auth/signup", { json: body }),
+  invite: (slug, token) => request("GET", `/auth/invites/${encodeURIComponent(slug)}/${encodeURIComponent(token)}`),
+  acceptInvite: (body) => request("POST", "/auth/invites/accept", { json: body }),
+  invites: () => request("GET", "/invites"),
+  createInvite: (role, email) => request("POST", "/invites", { json: { role, email: email || null } }),
+  revokeInvite: (id) => request("DELETE", `/invites/${id}`),
+  changeRole: (userId, role) => request("PUT", `/members/${userId}/role`, { json: { role } }),
+  removeMember: (userId) => request("DELETE", `/members/${userId}`),
+  aiSettings: () => request("GET", "/settings/ai"),
+  saveAiSettings: (body) => request("PUT", "/settings/ai", { json: body }),
   projects: () => request("GET", "/projects"),
   project: (id) => request("GET", `/projects/${id}`),
   createProject: (name) => request("POST", "/projects", { json: { name } }),

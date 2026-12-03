@@ -54,7 +54,7 @@ Scope was set in a written blueprint before any code. These were cut on purpose:
 | Sprint velocity | It measures the team, not the launch. It also invites using the tool to judge individual people |
 | Custom fields, WIP limits | Configuration surface for a generic tracker. Daelys sits on top of GitHub, so it doesn't need to be one |
 | Built-in chat, presence avatars | The team already talks in Slack and standups. Daelys reads those conversations; it doesn't host them |
-| Mobile app, billing, signup funnel | Not needed to prove the core loop with a pilot team, so the product is invite-only |
+| Mobile app, billing, email | Not needed to prove the core loop with a pilot team. Teammates join through invite links an owner shares |
 | Google Calendar OAuth | A read-only `.ics` upload gives the due dates without asking a team for calendar access. It's an upload, not a URL, so the server never fetches an address a user typed (no server-side request forgery) |
 | Free-text agent actions | Exactly five typed actions, each with a preview, a permission tier and an undo. A free-text action can't be checked before it runs |
 | An LLM risk score | A rule can be read, tested and argued with. A model's score can't |
@@ -62,6 +62,15 @@ Scope was set in a written blueprint before any code. These were cut on purpose:
 Two things were added only when there was a clear reason. A sixth proposal type, `create_item`, lets a task heard
 in a meeting become a work item, but only after a person approves it. Demo reset is the only feature that deletes
 events, and it works only in demo workspaces.
+
+**One cut I reversed.** The first version was invite-only and set up by hand, which meant no team could use it
+without me. That defeats the point of a product, so I scoped the smallest version of self-serve that costs nothing
+to run (change CR-07):
+- a team deploys its own copy for free and sets up its workspace on first visit
+- owners invite people by single-use link, since free hosting has no email
+- each workspace chooses its AI key: its own (encrypted), the server's, or a capped free tier on Google's Gemini
+
+Billing, email and a marketing funnel stayed cut.
 
 ## How quality was measured
 
@@ -75,7 +84,7 @@ the README, so no number is typed by hand. A suite that needs a model key report
 | **Safety** (11 adversarial cases) | Prompt injection, unapproved and expired actions, a demoted approver, cross-tenant access, double execution | **11/11 pass**; gates CI. A test proves the suite fails when the guard is removed |
 | **Duplicate detection** | Lexical candidate precision and recall | 0.57 / 1.00 (a model then confirms candidates) |
 | **Plans, meeting extraction (English vs Hinglish), faithfulness, cost** | Item and dependency precision and recall, action-item F1, cited share, p95 latency, cost per summary | **Not measured yet:** needs a model API key |
-| **Engineering** | Tests against real Postgres and Redis | 159 tests (158 pass; 1 needs macOS speech tools), 83% coverage |
+| **Engineering** | Tests against real Postgres and Redis | 180 tests (179 pass; 1 needs macOS speech tools), 83% coverage |
 
 **Honest caveats.**
 - The labelled datasets are drafts I wrote while building. A perfect score on them shows the system agrees with
@@ -85,8 +94,10 @@ the README, so no number is typed by hand. A suite that needs a model key report
 ## Where it stands
 
 - **Built and tested:** the full loop runs end to end on the demo workspace. That covers brief, plan, signals,
-  risk, explanation, proposal, approval, action and audit.
-- **Not yet done:** deployment (the production image is verified locally) and live model measurements.
+  risk, explanation, proposal, approval, action and audit. Teams can set themselves up, invite people and choose
+  their AI key without the builder.
+- **Not yet done:** deployment (a free blueprint and Deploy button are ready) and live model measurements (a free
+  Gemini key is now enough to run them).
 
 Next steps, in order:
 1. Run the model suites with a real key and publish plan quality, Hinglish vs English extraction, faithfulness and

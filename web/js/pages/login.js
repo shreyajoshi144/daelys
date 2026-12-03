@@ -1,6 +1,7 @@
 import { api } from "../api.js";
 import { Mark } from "../icons.js";
 import { ErrorNote, html, navigate, useState } from "../lib.js";
+import { primaryAction, useOptions } from "../options.js";
 import { Collage } from "../ui.js";
 
 const LAST_WORKSPACE = "daelys.lastWorkspace";
@@ -13,7 +14,7 @@ function remembered() {
   }
 }
 
-function remember(slug) {
+export function remember(slug) {
   try {
     window.localStorage.setItem(LAST_WORKSPACE, slug);
   } catch {
@@ -21,20 +22,25 @@ function remember(slug) {
   }
 }
 
-// The sign-in screen: the collage frames a paper card, the same sage paper the workspace is made of.
+// Every public account screen sits on the collage, in the same paper card as the workspace.
 export function AuthFrame({ children }) {
+  const options = useOptions();
+  const action = primaryAction(options);
+  const onMainAction = action.path.startsWith("/login") ? null : action;
   return html`<div class="auth on-collage">
     <div class="collage-top"><nav class="nav-pill" aria-label="Main">
       <a class="home" href="#/" aria-label="Daelys home"><${Mark} /></a>
       <a class="navlink" href="#/">Back to home</a>
-      <button class="primary" onClick=${() => navigate("/login/tiffin-box")}>Open the demo <span class="arrow-chip">→</span></button>
+      ${options && options.demo_workspace
+        ? html`<button class="primary" onClick=${() => navigate(`/login/${options.demo_workspace}`)}>Open the demo <span class="arrow-chip">→</span></button>`
+        : onMainAction && html`<button class="primary" onClick=${() => navigate(onMainAction.path)}>${onMainAction.label} <span class="arrow-chip">→</span></button>`}
     </nav></div>
     <${Collage}>${children}<//>
-    <p class="collage-foot"><span>Daelys · invite-only pilot</span></p>
+    <p class="collage-foot"><span>Daelys · ${options && options.mode === "hosted" ? "hosted" : "self-hosted"}</span></p>
   </div>`;
 }
 
-function SignIn({ workspace, onSignedIn, show }) {
+function SignIn({ workspace, onSignedIn, show, options }) {
   const [form, setForm] = useState({ tenant: workspace || remembered(), email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(null);
@@ -57,10 +63,12 @@ function SignIn({ workspace, onSignedIn, show }) {
     }
   }
 
-  const demo = form.tenant.trim() === "tiffin-box";
+  const demo = options && options.demo_workspace && form.tenant.trim() === options.demo_workspace;
   return html`<section class="paper-card" aria-labelledby="auth-title">
     <h1 id="auth-title">Welcome back</h1>
     <p class="sub">${demo ? "You're entering the demo workspace." : "Sign in to your workspace."}</p>
+    ${options && options.setup_needed && html`<p class="notice">This server has no workspace yet.
+      <a href="#/setup">Set up Daelys</a> to create the first one.</p>`}
     <form onSubmit=${submit}>
       <label>Workspace
         <div class="field-prefix"><span>daelys /</span>
@@ -79,14 +87,16 @@ function SignIn({ workspace, onSignedIn, show }) {
     </form>
     <div class="alt">
       <button class="link" onClick=${() => show("forgot")}>Forgot password?</button>
-      <button class="link" onClick=${() => show("access")}>Need access?</button>
+      ${options && options.signup_open
+        ? html`<a class="link" href="#/signup">Create a workspace</a>`
+        : html`<button class="link" onClick=${() => show("access")}>Need access?</button>`}
     </div>
-    ${demo && html`<p class="hint">The demo login comes from whoever set Daelys up for you (the seeded owner is
+    ${demo && html`<p class="hint">The demo login comes from whoever runs this server (the demo owner is
       meera@tiffinbox.example).</p>`}
   </section>`;
 }
 
-// No self-service reset or signup exists in the pilot; these screens say what actually happens.
+// No email is sent (free hosting has none), so these screens say exactly what to do instead.
 function Info({ title, children, show }) {
   return html`<section class="paper-card" aria-labelledby="auth-title">
     <h1 id="auth-title">${title}</h1>
@@ -97,17 +107,16 @@ function Info({ title, children, show }) {
 
 export function LoginPage({ workspace, onSignedIn }) {
   const [view, setView] = useState("signin");
+  const options = useOptions();
   return html`<${AuthFrame}>
-    ${view === "signin" && html`<${SignIn} key=${workspace || "none"} workspace=${workspace} onSignedIn=${onSignedIn} show=${setView} />`}
+    ${view === "signin" && html`<${SignIn} key=${workspace || "none"} workspace=${workspace} onSignedIn=${onSignedIn} show=${setView} options=${options} />`}
     ${view === "forgot" && html`<${Info} title="Forgot your password?" show=${setView}>
-      <p class="sub">During the pilot, passwords are set by your workspace owner. Ask them to reset yours, and
-        you'll be back in within a minute.</p>
-      <p class="sub">For the demo workspace, the password is the <code>SEED_USER_PASSWORD</code> in the server's
-        <code>.env</code>.</p><//>`}
+      <p class="sub">Ask your workspace owner. In Settings → Team they can remove your access and send you a new
+        invite link; opening it lets you choose a new password, and your history stays with your account.</p><//>`}
     ${view === "access" && html`<${Info} title="Getting access" show=${setView}>
-      <p class="sub">Daelys is invite-only while we pilot it with a few teams. Your workspace owner adds you, and
-        your role decides what you can approve.</p>
-      <p class="sub">Just looking around? The demo workspace has a full launch to explore.</p>
-      <button class="primary" onClick=${() => { setView("signin"); navigate("/login/tiffin-box"); }}>Open the demo</button><//>`}
+      <p class="sub">Ask your workspace owner for an invite link. It works once, sets your role, and lets you
+        choose your own password.</p>
+      ${options && options.demo_workspace && html`<p class="sub">Just looking around? The demo workspace has a full launch to explore.</p>
+        <button class="primary" onClick=${() => { setView("signin"); navigate(`/login/${options.demo_workspace}`); }}>Open the demo</button>`}<//>`}
   <//>`;
 }

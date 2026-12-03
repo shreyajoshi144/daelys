@@ -25,6 +25,8 @@ TENANT_TABLES = [
     "proposals",
     "audit_log",
     "connector_cursors",
+    "workspace_ai",
+    "invites",
 ]
 
 

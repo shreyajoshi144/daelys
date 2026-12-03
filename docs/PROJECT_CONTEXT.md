@@ -19,7 +19,7 @@ Whisper stack (faster-whisper, ffmpeg). Web: React 18 + htm in plain JS, vendore
 | `core/` | config, db (engine, `tenant_tx`, SECURITY DEFINER lookups), events (`append_events`), security (JWT, bcrypt, roles), queue, ratelimit, logging, seed |
 | `connectors/` | `base.py` protocol + cursors; `github.py` (webhook verify/normalize, REST backfill); `replay.py` (scenario timelines) |
 | `workers/` | `projector.py` (events → work_items/edges); `main.py` (arq WorkerSettings) |
-| `migrations/` | Alembic; `0001_foundation` = all tables, RLS, app role, grants; `0002_projects_plans` = projects, plan_drafts, plan fields; `0003_risk` = policies, risk columns, signal lifecycle; `0004_actions` = project_members, proposal lifecycle, auto-approve policy, audit tier; `0005_meetings_search` = meetings, speaker_mappings, summaries, duplicate_suggestions, comments, artifacts.min_role, FTS/trigram indexes, demo reset function; `0006_create_item_proposals` = item-less `create_item` proposals |
+| `migrations/` | Alembic; `0001_foundation` = all tables, RLS, app role, grants; `0002_projects_plans` = projects, plan_drafts, plan fields; `0003_risk` = policies, risk columns, signal lifecycle; `0004_actions` = project_members, proposal lifecycle, auto-approve policy, audit tier; `0005_meetings_search` = meetings, speaker_mappings, summaries, duplicate_suggestions, comments, artifacts.min_role, FTS/trigram indexes, demo reset function; `0006_create_item_proposals` = item-less `create_item` proposals; `0007_self_serve` = workspace AI access, invites, `agent_runs.key_source` |
 | `scenarios/tiffin_box/` | The demo scenario: a draft brief and week 1/2 timelines (independent rewrite tracked as PB-02) |
 | `agents/` | `planner.py` (brief -> validated plan), `plan_validators.py`, `plan_schema.py`, `prompt_store.py`, versioned prompts in `prompts/` |
 | `core/llm.py` | the only LLM entry point: ordered model fallback, structured output, `agent_runs` logging |
@@ -35,6 +35,7 @@ Whisper stack (faster-whisper, ffmpeg). Web: React 18 + htm in plain JS, vendore
 | `connectors/notiv.py`, `connectors/ics.py` | Notiv as a library (`NOTIV_PATH`) + labelled transcripts; `.ics` upload (read-only) |
 | `core/meetings.py`, `agents/meeting_extractor.py`, `agents/matcher.py` | transcript -> cited decisions / action items / blockers -> matched events or `create_item` proposals |
 | `core/retrieval.py`, `core/insights.py`, `agents/writers.py` | role-filtered retrieval (vector or FTS/trigram, mode reported); weekly summaries, duplicate suggestions, Ask Daelys |
+| `core/ai_access.py`, `core/secrets.py`, `core/workspaces.py`, `api/routes/workspace.py` | per-workspace AI access (deployment, own key, capped free tier); key encryption; setup, signup, invites, members (D-02) |
 | `api/routes/collab.py` | meetings, speakers, summaries, duplicates, ask, comments, calendar, demo reset, members |
 | `tests/` | integration tests against real Postgres/Redis in `<db>_test` |
 

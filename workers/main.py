@@ -10,11 +10,11 @@ from sqlalchemy.exc import DBAPIError
 from connectors.github import GitHubConnector
 from connectors.replay import ReplayConnector
 from core import meetings
+from core.ai_access import FreeTierExhausted, workspace_llm
 from core.config import get_settings
 from core.db import all_tenant_ids, get_engine
 from core.errors import NotConfigured
 from core.insights import detect_duplicates
-from core.llm import get_llm
 from core.logging import configure_logging
 from core.queue import redis_settings
 from rules.engine import evaluate_tenant
@@ -74,7 +74,7 @@ async def proposals_sweep(ctx: dict[str, Any]) -> None:
 
 async def extract_meeting(ctx: dict[str, Any], tenant_id: str, meeting_id: str) -> str:
     try:
-        llm = get_llm()
+        llm = await workspace_llm(UUID(tenant_id))
     except NotConfigured as exc:
         log.warning("meetings.not_configured", extra={"meeting": meeting_id, "detail": str(exc)})
         return "not_configured"
@@ -82,16 +82,24 @@ async def extract_meeting(ctx: dict[str, Any], tenant_id: str, meeting_id: str) 
         summary = await meetings.extract_meeting(llm, UUID(tenant_id), UUID(meeting_id))
     except meetings.AlreadyExtracted:
         return "already_extracted"
+    except FreeTierExhausted as exc:
+        log.warning("meetings.free_tier_exhausted", extra={"meeting": meeting_id, "detail": str(exc)})
+        return "free_tier_exhausted"
     await project_tenant(UUID(tenant_id))
     await evaluate_tenant(UUID(tenant_id))
     return f"{summary.action_items} actions, {summary.proposals} proposals"
 
 
 async def _duplicates(tenant_id: UUID) -> None:
-    """Suggest duplicates for new items when a model is configured (suggestions only, never merges)."""
+    """Suggest duplicates for new items when a model is configured (suggestions only, never merges).
+
+    Skipped on the free tier: a scenario replay creates many items at once and would spend the workspace's
+    daily calls on background suggestions instead of what people ask for."""
     try:
-        llm = get_llm()
+        llm = await workspace_llm(tenant_id)
     except NotConfigured:
+        return
+    if llm.key_source == "free":
         return
     await detect_duplicates(llm, tenant_id)
 

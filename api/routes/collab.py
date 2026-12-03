@@ -15,11 +15,12 @@ from connectors.ics import MAX_BYTES as ICS_MAX_BYTES
 from connectors.ics import IcsConnector
 from connectors.notiv import parse_transcript, transcribe_audio
 from core import queue
+from core.ai_access import workspace_llm
 from core.config import get_settings
 from core.db import tenant_tx
 from core.events import append_events
 from core.insights import ask, generate_summary
-from core.llm import LLMUnavailable, ProviderError, get_llm
+from core.llm import LLMUnavailable, ProviderError
 from core.meetings import MeetingNotFound, create_meeting, parse_rendered, resolve_speakers
 from core.ratelimit import allow
 from core.security import Principal, Role
@@ -200,7 +201,7 @@ async def get_meeting(meeting_id: UUID, ctx: AnyMember) -> dict[str, Any]:
 
 @router.post("/meetings/{meeting_id}/extract", status_code=status.HTTP_202_ACCEPTED)
 async def retry_extraction(meeting_id: UUID, principal: LeadPrincipal) -> dict[str, str]:
-    get_llm()  # NotConfigured -> 503 before queueing
+    await workspace_llm(principal.tenant_id)  # NotConfigured -> 503 before queueing
     await _queue_extraction(principal.tenant_id, meeting_id)
     return {"status": "queued"}
 
@@ -239,7 +240,7 @@ async def create_summary(body: SummaryIn, principal: LeadPrincipal) -> dict[str,
     """Generate (or regenerate) a lane summary. Earlier versions are kept."""
     if not await allow(f"llm:summary:{principal.tenant_id}", get_settings().llm_rate_limit_per_minute):
         raise HTTPException(status_code=429, detail="too many summary requests")
-    llm = get_llm()
+    llm = await workspace_llm(principal.tenant_id)
     try:
         return await generate_summary(
             llm, principal.tenant_id, body.project_id, body.lane, body.week_start, principal.user_id
@@ -296,7 +297,7 @@ async def ask_daelys(body: AskIn, principal: Member) -> dict[str, Any]:
     """Answers only from evidence the caller may see (tenant + role filtered in SQL), or says it can't."""
     if not await allow(f"llm:ask:{principal.tenant_id}", get_settings().llm_rate_limit_per_minute):
         raise HTTPException(status_code=429, detail="too many questions")
-    llm = get_llm()
+    llm = await workspace_llm(principal.tenant_id)
     try:
         return await ask(llm, principal.tenant_id, principal.role, body.question)
     except (LLMUnavailable, ProviderError) as exc:

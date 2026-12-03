@@ -34,7 +34,16 @@ make bench                # every suite
 make bench SUITE=risk     # one suite: plan, risk, safety, meetings, duplicates, faithfulness, ops
 ```
 
-Model configs live in `evaluation/configs.json` (`opus-5.5`, `sonnet-5.5`). Each run writes
+Model configs live in `evaluation/configs.json` (`opus-5.5`, `sonnet-5.5`, `gemini-2.5-flash`); `CONFIGS=` picks
+some. The other suites use this server's `LLM_ROUTES`. To run everything on a free Gemini key, set
+`GEMINI_API_KEY` and `LLM_ROUTES=gemini:gemini-2.5-flash` in `.env` (the bench runs in Docker, which reads `.env`),
+then:
+
+```bash
+make bench CONFIGS=gemini-2.5-flash
+```
+
+Each run writes
 `results/latest*.md` (tables) and `results/run-<timestamp>.json` (per-case detail; git-ignored).
 
 ```mermaid
@@ -129,7 +138,7 @@ question that matters for Indian teams.
 ## 9. What the bench does not prove yet
 
 - **Independent labels.** All datasets are drafts by the builder; scores on them show agreement with the author.
-- **Model quality.** Plan, meetings, faithfulness, ops and the model safety case need `ANTHROPIC_API_KEY` and have
-  not been run.
+- **Model quality.** Plan, meetings, faithfulness, ops and the model safety case need a model key (a free Gemini
+  key is enough) and have not been run.
 - **Scale.** Three risk scenarios and three plan briefs are enough to catch regressions, not to claim accuracy.
   The plan suite is designed for 15 briefs.

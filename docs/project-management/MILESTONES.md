@@ -8,19 +8,20 @@ report, with real output, in [`docs/sprints/`](../sprints/).
 
 | ID | Milestone | Completed | Exit criteria met | Tests at exit |
 | --- | --- | --- | --- | --- |
-| M1 | Foundation and ingestion | 2026-11-05 | 4 of 6; 1 partly met, 1 not met (both need a repository) | 53 passed |
+| M1 | Foundation and ingestion | 2026-11-05 | 4 of 6 at the time; the CI criterion was met later, on the first push (2026-11-26) | 53 passed |
 | M2 | Plan from a brief, DaelysBench, web shell | 2026-11-07 | 3 of 5 (2 need a model key) | 88 passed |
 | M3 | The risk loop | 2026-11-07 | 4 of 4 | 112 passed |
 | M4 | Proposals, approvals, execution, audit | 2026-11-07 | 2 of 3 (1 needs a GitHub App) | 136 passed |
 | M5 | Meetings, summaries, search, ship-ready | 2026-11-09 | 2 of 4 (2 need accounts) | 156 passed |
 | M6 | Pre-push audit | 2026-11-19 | All audit findings fixed | 159 tests |
 | M7 | Redesign and documentation | 2026-11-25 | Done | 158 passed, 1 skipped |
-| M8 | Measured with a live model | Not scheduled | — | — |
-| M9 | Deployed | Not scheduled | — | — |
-| M10 | Pilot with a real team | Not scheduled | — | — |
+| M8 | Self-serve teams and free hosting | 2026-11-26 | Done; deployment itself is M10 | 179 passed, 1 skipped |
+| M9 | Measured with a live model | Not scheduled | — | — |
+| M10 | Deployed | Not scheduled | — | — |
+| M11 | Pilot with a real team | Not scheduled | — | — |
 
-Every unmet criterion is blocked on an external dependency (a model key, a GitHub App, hosting accounts or a
-pushed repository), not on unfinished code. Each one is an open item in the
+Every unmet criterion is blocked on an external dependency (a model key, a GitHub App or hosting accounts), not on
+unfinished code. Each one is an open item in the
 [product backlog](PRODUCT_BACKLOG.md#4-open-backlog) and the [risk register](RISK_REGISTER.md).
 
 ```mermaid
@@ -31,6 +32,7 @@ timeline
     Nov 8-9 : M5 Ship-ready
     Nov 19 : M6 Pre-push audit
     Nov 24-25 : M7 Redesign and docs
+    Nov 26 : M8 Self-serve teams
 ```
 
 ## M1: Foundation and ingestion (2026-11-04/05)
@@ -45,7 +47,7 @@ can never see another's data.
 | Webhooks: valid signature accepted, bad signature 401, same delivery twice gives one event | Met (`tests/test_github_webhook.py`) |
 | Replaying week 2 gives the expected events and work items | Met (`tests/test_replay.py`) |
 | Worker restart resumes from its cursor | Met |
-| CI runs the tests with Postgres | **Not met:** workflow written, never run (no repository) |
+| CI runs the tests with Postgres | Not met at the time (no repository). **Met on 2026-11-26**: the first push ran CI green |
 
 ## M2: Plan from a brief, DaelysBench, web shell (2026-11-07)
 
@@ -116,12 +118,30 @@ Result: 159 tests; ruff, mypy and pip-audit clean.
 
 Result: 158 passed, 1 skipped (macOS-only), 83% coverage, lint and type checks clean.
 
+## M8: Self-serve teams and free hosting (2026-11-26)
+
+**Goal:** a team can start using Daelys without the builder, and nobody has to pay to try it (scope change CR-07,
+decision D-02).
+
+| Exit criterion | Result |
+| --- | --- |
+| A new copy is set up by its first visitor, and setup closes after | Met (`tests/test_self_serve.py`; browser check) |
+| A hosted server lets anyone create a workspace, rate-limited | Met |
+| Owners invite by single-use link, change roles and remove people; re-inviting restores an account | Met |
+| Each workspace chooses its own key (encrypted), the server's keys, or a capped free tier | Met |
+| The free tier can't exceed its daily caps, even when Redis is down | Met (tests for both caps and the 429 message) |
+| Gemini works as a second provider | Met against a stand-in of the API; live run is part of M9 |
+| One free web service can run everything | Met in configuration (`render.yaml`); the deploy itself is M10 |
+
+Result: 180 tests (179 passed, 1 skipped), 83% coverage, lint and type checks clean. The repository was pushed and
+CI passed on its first run.
+
 ## Upcoming milestones
 
-No dates are set: each depends on accounts or people outside the project.
+No dates are set: each depends on a key, accounts or people outside the project.
 
 | ID | Milestone | Exit criteria | Backlog items |
 | --- | --- | --- | --- |
-| M8 | Measured with a live model | All seven bench suites report numbers; the real-model safety case passes; English vs Hinglish published | PB-01, PB-02 |
-| M9 | Deployed | A stranger completes the demo on the deployed URL; CI green on the pushed repository; fresh-clone check passes; a real PR comment posted once | PB-03, PB-04, PB-05, PB-07, PB-10, PB-13 |
-| M10 | Pilot | One real team for two weeks; days of warning measured on real launches | PB-06 |
+| M9 | Measured with a live model | All seven bench suites report numbers (a free Gemini key is enough); the real-model safety case passes; English vs Hinglish published | PB-01, PB-02 |
+| M10 | Deployed | A stranger sets up a workspace and invites a teammate on the deployed URL without help; fresh-clone check passes; a real PR comment posted once | PB-03, PB-04, PB-05, PB-07, PB-10, PB-13 |
+| M11 | Pilot | One real team for two weeks; days of warning measured on real launches | PB-06 |

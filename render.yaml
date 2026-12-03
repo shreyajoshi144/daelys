@@ -1,76 +1,55 @@
-# Render blueprint: api (web) + worker from the same image, Render Key Value for Redis, Neon Postgres (external).
-# Secrets are `sync: false`: Render asks for them on first deploy. See docs/ONBOARDING.md for the full checklist.
+# Free Render blueprint, used by the "Deploy to Render" button: one free web service (API and job worker in one
+# process) plus a free Key Value instance. Postgres is Neon's free tier (external; Render's free Postgres expires).
+# Secrets are `sync: false`: Render asks for them when you deploy. Steps: docs/DEPLOYMENT.md.
+# Free web services sleep when idle; the first visit after that takes about a minute while it wakes.
+# A paid layout (separate worker, pre-deploy migrations) is in render.standard.yaml.
 services:
   - type: web
-    name: daelys-api
+    name: daelys
     runtime: docker
-    plan: standard            # 2 GB RAM. The image is built without dev tools or the audio stack (Dockerfile defaults)
+    plan: free
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /health
-    preDeployCommand: alembic upgrade head
     envVars:
-      - key: DATABASE_URL           # Neon owner connection (migrations): postgresql+asyncpg://...?ssl=require
+      - key: DATABASE_URL            # Neon owner connection, used only for migrations at start, then removed
         sync: false
-      - key: APP_DATABASE_URL       # Neon connection as daelys_app (never the owner)
+      - key: APP_DATABASE_URL        # Neon connection as daelys_app (never the owner)
         sync: false
-      - key: DAELYS_APP_PASSWORD
+      - key: DAELYS_APP_PASSWORD     # the password the first migration gives daelys_app
         sync: false
       - key: REDIS_URL
         fromService: { type: keyvalue, name: daelys-redis, property: connectionString }
       - key: JWT_SECRET
         generateValue: true
+      - key: DAELYS_SECRETS_KEY      # encrypts workspaces' own API keys
+        generateValue: true
+      - key: DAELYS_MODE             # self_hosted: your team's copy (first-run setup, then invites). hosted: open signup
+        value: self_hosted
+      - key: RUN_WORKER_IN_API
+        value: "true"
+      - key: MIGRATE_ON_START
+        value: "true"
+      - key: SEED_DEMO_ON_START      # "true" loads the Tiffin Box demo (then also set SEED_USER_PASSWORD)
+        value: "false"
+      - key: SEED_USER_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY          # optional: this server's own key, used by workspaces on "This server's keys"
+        sync: false
+      - key: LLM_ROUTES              # which model the server's own key uses
+        value: gemini:gemini-2.5-flash
+      - key: ANTHROPIC_API_KEY       # optional; to use it, set LLM_ROUTES to e.g. anthropic:claude-sonnet-5-5
+        sync: false
+      - key: FREE_TIER_GEMINI_API_KEY  # optional: offer a capped free tier on your key (hosted servers)
+        sync: false
       - key: COOKIE_SECURE
         value: "true"
-      - key: ANTHROPIC_API_KEY
-        sync: false
-      - key: VOYAGE_API_KEY
-        sync: false
-      - key: GITHUB_WEBHOOK_SECRET
-        sync: false
-      - key: GITHUB_APP_ID
-        sync: false
-      - key: GITHUB_APP_PRIVATE_KEY_PATH   # e.g. /etc/secrets/github-app.pem (Render secret file)
-        sync: false
-      - key: SMTP_HOST                     # a real SMTP relay in production; leave empty to disable notify
-        sync: false
+      - key: FORWARDED_ALLOW_IPS     # trust Render's load balancer for X-Forwarded-For (per-IP rate limits)
+        value: "*"
       - key: LOG_LEVEL
         value: INFO
-      - key: FORWARDED_ALLOW_IPS     # trust Render's load balancer for X-Forwarded-For (per-IP login rate limit)
-        value: "*"
-    buildFilter:
-      paths: ["api/**", "core/**", "agents/**", "rules/**", "workers/**", "connectors/**", "migrations/**",
-              "web/**", "scenarios/**", "evaluation/**", "Dockerfile", "requirements*.lock"]
-
-  - type: worker
-    name: daelys-worker
-    runtime: docker
-    plan: standard
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
-    dockerCommand: arq workers.main.WorkerSettings
-    envVars:
-      - fromGroup: daelys-shared
 
   - type: keyvalue
     name: daelys-redis
-    plan: starter
-    ipAllowList: []            # only Render services can connect
-
-envVarGroups:
-  - name: daelys-shared        # copy the api's secret values here (Render cannot reference another service's secrets)
-    envVars:                   # no DATABASE_URL: only the api's pre-deploy migration uses owner credentials
-      - key: APP_DATABASE_URL
-        sync: false
-      - key: REDIS_URL
-        sync: false
-      - key: JWT_SECRET
-        sync: false
-      - key: ANTHROPIC_API_KEY
-        sync: false
-      - key: GITHUB_APP_ID
-        sync: false
-      - key: GITHUB_APP_PRIVATE_KEY_PATH
-        sync: false
-      - key: SMTP_HOST
-        sync: false
+    plan: free
+    ipAllowList: []                  # only Render services can connect

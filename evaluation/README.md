@@ -1,8 +1,9 @@
 # DaelysBench
 
 `make bench SUITE=plan` runs every case in `datasets/plan/` against each model config in `configs.json` and writes
-`results/latest.md` (table) and `results/run-<timestamp>.json` (per-case detail). Needs `ANTHROPIC_API_KEY`;
-without it the run stops before any call and exits 2.
+`results/latest.md` (table) and `results/run-<timestamp>.json` (per-case detail). Needs the key for each config's
+provider (`ANTHROPIC_API_KEY` or `GEMINI_API_KEY`); without it the run stops before any call and exits 2. Pick
+configs with `make bench SUITE=plan CONFIGS=gemini-2.5-flash`.
 
 ## Plan suite
 

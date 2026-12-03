@@ -1,10 +1,10 @@
 import { Mark } from "../icons.js";
 import { html, navigate } from "../lib.js";
+import { primaryAction, useOptions } from "../options.js";
 import { Collage, Crop } from "../ui.js";
 
 // Hash routing owns the URL fragment, so in-page links scroll by id instead of #anchors.
 const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-const demo = () => navigate("/login/tiffin-box");
 
 // Event types Daelys really reads and writes (connectors/, core/meetings.py, workers/execute.py).
 const EVENTS = [
@@ -37,6 +37,12 @@ const CALLOUTS = [
   [68.6, 63, "Evidence is the real event: the red CI run, the blocker said in standup."],
 ];
 
+// The main button follows what this install offers: set up, the demo, signup, or sign in.
+function MainAction({ className = "primary" }) {
+  const action = primaryAction(useOptions());
+  return html`<button class=${className} onClick=${() => navigate(action.path)}>${action.label} <span class="arrow-chip">→</span></button>`;
+}
+
 export function NavPill() {
   return html`<nav class="nav-pill" aria-label="Main">
     <a class="home" href="#/" aria-label="Daelys home"><${Mark} /></a>
@@ -44,7 +50,7 @@ export function NavPill() {
     <button class="hide-sm" onClick=${() => scrollTo("principles")}>Principles</button>
     <button class="hide-sm" onClick=${() => scrollTo("capabilities")}>Capabilities</button>
     <button onClick=${() => navigate("/login")}>Sign in</button>
-    <button class="primary" onClick=${demo}>Open the demo <span class="arrow-chip">→</span></button>
+    <${MainAction} />
   </nav>`;
 }
 
@@ -60,7 +66,7 @@ function HeroPanel() {
       <h1>See what's slipping<br />before the launch does.</h1>
       <p class="sub">Daelys turns a messy brief into a plan, watches the real work, explains every risk with
         evidence, and proposes fixes a person approves.</p>
-      <div class="row"><button class="primary" onClick=${demo}>Open the demo <span class="arrow-chip">→</span></button>
+      <div class="row"><${MainAction} />
         <button onClick=${() => scrollTo("proof")}>See the product</button></div>
     </div>
     <div class="fan" aria-hidden="true">
@@ -126,9 +132,10 @@ export function LandingPage() {
           <div class="cta">
             <div class="copy">
               <h3>See a launch go off track, then put it back.</h3>
-              <p>The demo workspace replays two weeks of a subscription launch. Follow the risk as it appears, read the
-                evidence, and approve the fix. Daelys is in an invite-only pilot.</p>
-              <div class="row"><button onClick=${demo}>Open the demo <span class="arrow-chip">→</span></button>
+              <p>The demo workspace replays two weeks of a subscription launch: follow the risk as it appears, read the
+                evidence, and approve the fix. Then set Daelys up for your own team, invite people by link, and use
+                the free AI tier or your own key.</p>
+              <div class="row"><${MainAction} className="" />
                 <button class="outline" onClick=${() => navigate("/login")}>Sign in</button></div>
             </div>
           </div>
