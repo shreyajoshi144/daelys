@@ -146,3 +146,24 @@ export function JoinPage({ slug, token, onSignedIn }) {
     </form>
   </section><//>`;
 }
+
+// "Open the demo" on a server whose demo is public: one request signs the visitor in, then the board opens.
+export function DemoEntry({ onSignedIn }) {
+  const [error, setError] = useState(null);
+  useEffect(() => {
+    api.enterDemo()
+      .then(() => api.session())
+      .then((me) => { onSignedIn(me); navigate("/projects"); })
+      .catch(setError);
+  }, []);
+  return html`<${AuthFrame}>${error
+    ? html`<section class="paper-card"><h1 id="auth-title">The demo isn't open here</h1><${ErrorNote} error=${error} />
+        <div class="alt"><a class="link" href="#/login">Go to sign in</a></div></section>`
+    : html`<${Loading} label="Opening the demo" />`}<//>`;
+}
+
+export function NotFound() {
+  return html`<div class="page-head"><div><h1>Page not found</h1>
+    <p>That address doesn't match anything in Daelys.</p></div></div>
+    <p><a class="link" href="#/projects">Back to projects</a></p>`;
+}

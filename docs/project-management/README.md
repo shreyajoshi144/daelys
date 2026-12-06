@@ -13,6 +13,7 @@ followed into the others.
 | [Product backlog](PRODUCT_BACKLOG.md) | Epics, delivered user stories, the definition of done, the open backlog and technical debt |
 | [Risk register](RISK_REGISTER.md) | 24 risks with likelihood, impact, mitigation and status; issues that happened |
 | [QA report](QA_REPORT.md) | Test strategy, requirements coverage, results, defect log and what isn't verified |
+| [Pre-deployment audit](PRE_DEPLOYMENT_AUDIT.md) | Every route, role and screen tested before deploying; issues with steps, fixes and verdict |
 | [Closure report](CLOSURE_REPORT.md) | Objectives vs outcomes, scope changes, quality, lessons learned, handover and sign-off |
 
 ## How the documents connect
@@ -36,7 +37,7 @@ flowchart LR
 | --- | --- |
 | Build phase | 2026-11-04 to 2026-11-26: five sprints, an audit, a redesign and self-serve teams |
 | Requirements | 43 of 45 functional requirements met; 2 need a deployment |
-| Quality | 180 tests (179 passed, 1 skipped), 83% coverage, safety suite 11/11, CI green |
+| Quality | 190 tests (189 passed, 1 skipped), 83% coverage, safety suite 11/11, CI green; pre-deployment audit: ready with warnings |
 | Risk detection | Precision 1.00, recall 1.00, 2.64 days of warning (draft scenarios) |
 | Open | Live-model measurement, independent labels, deployment, GitHub App, pilot (none needs money) |
 

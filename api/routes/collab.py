@@ -365,6 +365,20 @@ async def reset_scenario(principal: OwnerPrincipal) -> dict[str, Any]:
     return {"status": "reset", "replayed_events": result.appended, "at": datetime.now(UTC)}
 
 
+@router.post("/admin/play-week-2", status_code=status.HTTP_202_ACCEPTED)
+async def play_week_2(principal: OwnerPrincipal) -> dict[str, Any]:
+    """Demo tenants only: replay week 2 into the demo itself, paced so the board can be watched turning at
+    risk."""
+    async with tenant_tx(principal.tenant_id) as s:
+        if not await s.scalar(text("SELECT is_demo FROM tenants")):
+            raise HTTPException(status_code=403, detail="only available in demo workspaces")
+    if not await allow(f"demo:play:{principal.tenant_id}", 2):
+        raise HTTPException(status_code=429, detail="week 2 is already playing; give it a minute")
+    pool = await queue.get_pool()
+    await pool.enqueue_job("replay_scenario", str(principal.tenant_id), "tiffin_box", ["week2"], 3600.0)
+    return {"status": "playing"}
+
+
 @router.get("/members")
 async def list_members(ctx: AnyMember) -> list[dict[str, Any]]:
     rows = await ctx.session.execute(

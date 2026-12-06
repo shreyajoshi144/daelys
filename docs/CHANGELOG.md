@@ -3,6 +3,24 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Daelys has not had a tagged release;
 sections are dated by milestone.
 
+## Pre-deployment audit fixes — 2026-12-05
+
+### Added
+- `DEMO_PUBLIC`: visitors enter the demo in one click; the demo's team and AI settings are fixed for everyone.
+- Play week 2 and Reset to week 1 for the demo; a "Get started" checklist for new workspaces; a not-found page.
+- `GET /auth/session` (null when signed out), `POST /auth/demo`, `POST /admin/play-week-2`; 10 regression tests.
+
+### Changed
+- Invite look-up is `POST /auth/invites/lookup`, so tokens never appear in URLs or logs.
+- Web sessions renew on activity; responses are gzipped; the landing screenshot is a 214 KB JPEG.
+- Evidence opens the in-app event page; the external link is hidden in the demo.
+- The time machine form is no longer shown in workspaces (the API stays).
+
+### Fixed
+- Plain-language message when no AI key is set; lanes no longer collapse around 1024 px; on phones the task
+  panel scrolls into view; viewers aren't offered a comment box; the scenario clock updates live; upper-case
+  workspace names sign in.
+
 ## Self-serve teams — 2026-11-26
 
 ### Added

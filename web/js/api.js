@@ -8,8 +8,9 @@ export class ApiError extends Error {
   }
 }
 
+// Server messages are written for people; these codes only adjust wording where needed.
 const MESSAGES = {
-  not_configured: "This needs setting up first: ",
+  not_configured: "",
   free_tier_limit: "",
 };
 
@@ -34,6 +35,7 @@ async function request(method, path, { json, body, contentType } = {}) {
     const code = data && data.error;
     let detail = data && data.detail;
     if (Array.isArray(detail)) detail = detail.map((d) => d.msg).join("; ");
+    if (resp.status === 403 && detail === "insufficient role") detail = "You don't have permission to do that.";
     const prefix = MESSAGES[code] || "";
     throw new ApiError(resp.status, prefix + (detail || `Request failed (${resp.status})`), code);
   }
@@ -44,10 +46,13 @@ export const api = {
   login: (tenant, email, password) => request("POST", "/auth/session", { json: { tenant, email, password } }),
   logout: () => request("DELETE", "/auth/session"),
   me: () => request("GET", "/auth/me"),
+  session: () => request("GET", "/auth/session"),
+  enterDemo: () => request("POST", "/auth/demo"),
+  playWeek2: () => request("POST", "/admin/play-week-2"),
   options: () => request("GET", "/auth/options"),
   setup: (body) => request("POST", "/auth/setup", { json: body }),
   signup: (body) => request("POST", "/auth/signup", { json: body }),
-  invite: (slug, token) => request("GET", `/auth/invites/${encodeURIComponent(slug)}/${encodeURIComponent(token)}`),
+  invite: (slug, token) => request("POST", "/auth/invites/lookup", { json: { tenant: slug, token } }),
   acceptInvite: (body) => request("POST", "/auth/invites/accept", { json: body }),
   invites: () => request("GET", "/invites"),
   createInvite: (role, email) => request("POST", "/invites", { json: { role, email: email || null } }),
@@ -103,8 +108,6 @@ export const api = {
   addComment: (itemId, body) => request("POST", `/work-items/${itemId}/comments`, { json: { body } }),
   members: () => request("GET", "/members"),
   resetScenario: () => request("POST", "/admin/reset-scenario"),
-  replay: (scenario, timelines, speed) =>
-    request("POST", "/time-machine/replays", { json: { scenario, timelines, speed } }),
 };
 
 function briefContentType(file) {

@@ -75,6 +75,9 @@ A story is done when all of these hold:
 | PB-13 | Raise the two secondary text colours to WCAG AA | Should | E7 | Not started | — | M10 |
 | PB-14 | Invites and password resets by email | Could | E8 | Not started | An email provider | After M11 |
 | PB-15 | Record AI-settings, invite and membership changes in the audit log | Should | E8 | Not started | — | M10 |
+| PB-16 | Add tasks by hand, so a team without AI access or GitHub can use the board | Should | E1 | Not started | — | M10 |
+| PB-17 | Let people change their own password | Should | E8 | Not started | — | After M11 |
+| PB-18 | Rename and delete projects | Could | E2 | Not started | — | After M11 |
 
 ## 5. Technical debt
 

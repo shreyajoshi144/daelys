@@ -19,9 +19,16 @@ export function useOptions() {
 }
 
 // The main call to action for a visitor who isn't signed in.
+// Where "Open the demo" goes: straight in when the demo is public, otherwise to its sign-in page.
+export function demoPath(options) {
+  if (!options || !options.demo_workspace) return null;
+  return options.demo_public ? "/demo" : `/login/${options.demo_workspace}`;
+}
+
 export function primaryAction(options) {
   if (!options) return { label: "Sign in", path: "/login" };
   if (options.setup_needed) return { label: "Set up Daelys", path: "/setup" };
+  if (options.demo_public) return { label: "Open the demo", path: "/demo" };
   if (options.demo_workspace) return { label: "Open the demo", path: `/login/${options.demo_workspace}` };
   if (options.signup_open) return { label: "Create a workspace", path: "/signup" };
   return { label: "Sign in", path: "/login" };

@@ -2,13 +2,14 @@ import logging
 
 from fastapi import APIRouter, HTTPException, Request, Response, status
 from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.deps import SESSION_COOKIE, AnyMember
+from api.deps import HUMAN_ROLES, SESSION_COOKIE, AnyMember
 from api.schemas import LoginRequest, MeOut, TokenResponse
 from core.config import get_settings
 from core.db import resolve_tenant_slug, tenant_tx
 from core.ratelimit import allow
-from core.security import Principal, Role, issue_token, verify_password
+from core.security import InvalidToken, Principal, Role, decode_token, issue_token, verify_password
 from rules.engine import tenant_now
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -50,23 +51,46 @@ async def delete_session(response: Response) -> None:
 
 @router.get("/me", response_model=MeOut)
 async def me(ctx: AnyMember) -> MeOut:
+    return await _me(ctx.session, ctx.principal)
+
+
+@router.get("/session", response_model=MeOut | None)
+async def session_status(request: Request) -> MeOut | None:
+    """Who is signed in, or null. The web app checks this on load, so a signed-out visit isn't an error."""
+    token = request.cookies.get(SESSION_COOKIE)
+    if not token:
+        return None
+    try:
+        claimed = decode_token(token)
+    except InvalidToken:
+        return None
+    async with tenant_tx(claimed.tenant_id) as session:
+        role = await session.scalar(
+            text("SELECT role FROM memberships WHERE user_id = :u"), {"u": claimed.user_id}
+        )
+        if role is None or Role(role) not in HUMAN_ROLES:
+            return None
+        return await _me(session, Principal(claimed.user_id, claimed.tenant_id, Role(role)))
+
+
+async def _me(session: AsyncSession, principal: Principal) -> MeOut:
     row = (
-        await ctx.session.execute(
+        await session.execute(
             text("""
                 SELECT u.display_name, u.email, t.name AS tenant_name, t.is_demo
                 FROM users u JOIN tenants t ON t.id = u.tenant_id WHERE u.id = :u
             """),
-            {"u": ctx.principal.user_id},
+            {"u": principal.user_id},
         )
     ).one()
     return MeOut(
-        user_id=ctx.principal.user_id,
+        user_id=principal.user_id,
         display_name=row.display_name,
         email=row.email,
         tenant_name=row.tenant_name,
-        role=ctx.principal.role.value,
+        role=principal.role.value,
         is_demo=row.is_demo,
-        clock_now=await tenant_now(ctx.session),
+        clock_now=await tenant_now(session),
     )
 
 

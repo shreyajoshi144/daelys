@@ -105,7 +105,7 @@ async def test_invite_flow_from_link_to_signed_in_member(
     created = (await client.post("/invites", json={"role": "member"}, headers=owner)).json()
     _, _, slug, token = created["path"].split("#")[1].split("/")
     assert slug == fresh_tenant.slug
-    details = (await client.get(f"/auth/invites/{slug}/{token}")).json()
+    details = (await client.post("/auth/invites/lookup", json={"tenant": slug, "token": token})).json()
     assert details["role"] == "member"
 
     async with httpx.AsyncClient(transport=client._transport, base_url="http://test") as browser:
@@ -152,13 +152,19 @@ async def test_email_bound_expired_and_revoked_invites_fail(
             {"i": expired["id"]},
         )
     assert (
-        await client.get(f"/auth/invites/{fresh_tenant.slug}/{expired['path'].rsplit('/', 1)[1]}")
+        await client.post(
+            "/auth/invites/lookup",
+            json={"tenant": fresh_tenant.slug, "token": expired["path"].rsplit("/", 1)[1]},
+        )
     ).status_code == 404
 
     revoked = (await client.post("/invites", json={"role": "viewer"}, headers=owner)).json()
     assert (await client.delete(f"/invites/{revoked['id']}", headers=owner)).status_code == 204
     assert (
-        await client.get(f"/auth/invites/{fresh_tenant.slug}/{revoked['path'].rsplit('/', 1)[1]}")
+        await client.post(
+            "/auth/invites/lookup",
+            json={"tenant": fresh_tenant.slug, "token": revoked["path"].rsplit("/", 1)[1]},
+        )
     ).status_code == 404
     listed = (await client.get("/invites", headers=owner)).json()
     assert [i["id"] for i in listed] == [bound["id"]]

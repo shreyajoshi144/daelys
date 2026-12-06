@@ -102,7 +102,7 @@ export function LandingPage() {
             <p>This is the real demo workspace in week two of a subscription launch, not a mock-up.</p>
           </div>
           <figure class="shot">
-            <img src="/img/board.png" alt="The Daelys project board: three tasks at risk, with the why panel citing the failing CI runs and the blocker" loading="lazy" />
+            <img src="/img/board.jpg" alt="The Daelys project board: three tasks at risk, with the why panel citing the failing CI runs and the blocker" loading="lazy" />
             ${CALLOUTS.map(([x, y], i) => html`<span key=${i} class="pin" style=${{ left: `${x}%`, top: `${y}%` }}>0${i + 1}</span>`)}
           </figure>
           <ol class="legend">${CALLOUTS.map(([, , text], i) => html`<li key=${i}><span class="pin">0${i + 1}</span>${text}</li>`)}</ol>

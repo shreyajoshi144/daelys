@@ -11,6 +11,7 @@
 | [Product backlog](project-management/PRODUCT_BACKLOG.md) | Epics, user stories, definition of done, open backlog, technical debt |
 | [Risk register](project-management/RISK_REGISTER.md) | Risks, mitigations, issues, heat map |
 | [QA report](project-management/QA_REPORT.md) | Test strategy, requirements coverage, results, defect log, what isn't verified |
+| [Pre-deployment audit](project-management/PRE_DEPLOYMENT_AUDIT.md) | Every route, role and screen tested; issues, fixes, verdict |
 | [Closure report](project-management/CLOSURE_REPORT.md) | Outcomes, scope changes, cost, lessons learned, handover, sign-off |
 
 ## Product and engineering

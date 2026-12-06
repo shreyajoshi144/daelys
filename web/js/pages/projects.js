@@ -52,12 +52,10 @@ export function ProjectsPage({ canEdit, isOwner, isDemo, me }) {
         </form>`}
     </div>
     ${projects && projects.length === 0 && !canEdit && html`<${Empty} title="No projects yet">A lead or owner can create the first one.<//>`}
-    ${isOwner && html`
-      <h2>Workspace tools</h2>
-      <div class="tools">
-        ${isDemo && html`<${ResetDemo} onDone=${health.reload} />`}
-        <${ReplayForm} />
-      </div>`}
+    ${projects && projects.length === 0 && canEdit && !isDemo && html`<${GettingStarted} isOwner=${isOwner} />`}
+    ${isOwner && isDemo && html`
+      <h2>Demo scenario</h2>
+      <div class="tools"><${ResetDemo} onDone=${health.reload} /></div>`}
   `;
 }
 
@@ -69,39 +67,22 @@ function greeting() {
   return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 }
 
-function ReplayForm() {
-  const [scenario, setScenario] = useState("tiffin_box");
-  const [timelines, setTimelines] = useState("week1,week2");
-  const [speed, setSpeed] = useState("600");
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState(null);
-
-  async function start(e) {
-    e.preventDefault();
-    setError(null);
-    try {
-      setResult(await api.replay(scenario.trim(), timelines.split(",").map((t) => t.trim()).filter(Boolean), Number(speed) || 0));
-    } catch (err) {
-      setError(err);
-    }
-  }
-
-  return html`
-    <section class="card">
-      <h3><${Icon} name="clock" small /> Time machine</h3>
-      <p class="muted small">Replay a scenario into a fresh copy of this workspace: same people, projects and briefs, no events.</p>
-      <form class="row replay" onSubmit=${start}>
-        <label class="inline-label small">Scenario<input value=${scenario} onInput=${(e) => setScenario(e.target.value)} required /></label>
-        <label class="inline-label small">Timelines<input value=${timelines} onInput=${(e) => setTimelines(e.target.value)} required /></label>
-        <label class="inline-label small">Speed<input value=${speed} onInput=${(e) => setSpeed(e.target.value)} inputmode="numeric" size="5" /></label>
-        <button type="submit">Replay</button>
-      </form>
-      ${result && html`<p class="small">Replaying into workspace <b>${result.tenant_slug}</b>. ${result.detail}</p>`}
-      <${ErrorNote} error=${error} />
-    </section>
-  `;
+// What a brand-new team does first. Shown until the workspace has a project.
+function GettingStarted({ isOwner }) {
+  return html`<section class="card getting-started" aria-labelledby="gs-title">
+    <h3 id="gs-title">Get started</h3>
+    <ol>
+      <li>${isOwner ? html`<a href="#/settings">Choose AI access</a>` : "Ask your owner to choose AI access"}: your own Gemini or
+        Anthropic key, or the free tier if this server offers one. Plans, explanations and proposals need it.</li>
+      <li>Create a project with the form above.</li>
+      <li>In the project, paste your launch brief and generate a plan. Every task links back to the brief.</li>
+      <li>${isOwner ? html`<a href="#/settings">Invite your team</a>` : "Ask your owner to invite the team"} with single-use links.</li>
+      <li>Optional: connect GitHub so pull requests and CI runs feed the risk rules (see the onboarding guide).</li>
+    </ol>
+  </section>`;
 }
 
+// The demo's two moves: play week 2 to watch the launch slip, and reset to week 1 to start again.
 function ResetDemo({ onDone }) {
   const [state, setState] = useState(null);
   async function reset() {
@@ -113,16 +94,26 @@ function ResetDemo({ onDone }) {
     if (!ok) return;
     try {
       const res = await api.resetScenario();
-      setState({ message: `Reset: ${res.replayed_events} week-1 events replayed. Use the time machine to replay week 2 and watch the risk flip.` });
+      setState({ message: `Back to the end of week 1 (${res.replayed_events} events). Play week 2 to watch the risk appear.` });
       toast("Demo reset to week 1");
       onDone();
     } catch (err) {
       setState(err);
     }
   }
+  async function play() {
+    try {
+      await api.playWeek2();
+      setState({ message: "Week 2 is playing. Open the project: tasks turn at risk as CI fails and blockers come up, over about a minute." });
+      toast("Week 2 is playing");
+    } catch (err) {
+      setState(err);
+    }
+  }
   return html`<section class="card">
     <h3><${Icon} name="pulse" small /> Demo scenario</h3>
-    <p class="muted small">Return this demo workspace to the start of week 1. Proposals, meetings and comments are cleared.</p>
-    <button onClick=${reset}>Reset scenario</button>
+    <p class="muted small">A meal-subscription launch over two weeks. Week 1 is on track; in week 2, checkout's CI
+      starts failing and a blocker comes up in standup.</p>
+    <div class="row"><button class="primary" onClick=${play}>Play week 2</button><button onClick=${reset}>Reset to week 1</button></div>
     ${state && html`<p class=${state.status ? "error" : "muted small"}>${state.message}</p>`}</section>`;
 }

@@ -84,7 +84,7 @@ the README, so no number is typed by hand. A suite that needs a model key report
 | **Safety** (11 adversarial cases) | Prompt injection, unapproved and expired actions, a demoted approver, cross-tenant access, double execution | **11/11 pass**; gates CI. A test proves the suite fails when the guard is removed |
 | **Duplicate detection** | Lexical candidate precision and recall | 0.57 / 1.00 (a model then confirms candidates) |
 | **Plans, meeting extraction (English vs Hinglish), faithfulness, cost** | Item and dependency precision and recall, action-item F1, cited share, p95 latency, cost per summary | **Not measured yet:** needs a model API key |
-| **Engineering** | Tests against real Postgres and Redis | 180 tests (179 pass; 1 needs macOS speech tools), 83% coverage |
+| **Engineering** | Tests against real Postgres and Redis | 190 tests (189 pass; 1 needs macOS speech tools), 83% coverage; a pre-deployment audit fixed 17 issues |
 
 **Honest caveats.**
 - The labelled datasets are drafts I wrote while building. A perfect score on them shows the system agrees with

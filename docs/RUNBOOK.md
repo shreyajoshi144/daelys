@@ -37,7 +37,8 @@ SELECT id, action_type, updated_at FROM proposals WHERE status = 'executing';
 | Task | How | Who |
 | --- | --- | --- |
 | Reset the demo to the end of week 1 | Projects page → Demo scenario → Reset, or `POST /admin/reset-scenario` | Owner, demo workspaces only |
-| Replay week 2 to watch risk flip | Projects page → Time machine, or `make replay WEEK=week2` | Owner |
+| Replay week 2 to watch risk flip | Projects page → Demo scenario → Play week 2, or `make replay WEEK=week2` | Owner, demo workspaces only |
+| Open the demo to everyone | Set `DEMO_PUBLIC=true`; visitors enter as the demo owner in one click, with team and AI settings fixed | Operator |
 | Invite someone | Settings → Team → Create invite link (single use, 7 days) | Owner |
 | Change a role or remove someone | Settings → Team (a workspace always keeps one owner) | Owner |
 | Reset a forgotten password | Remove the person, then invite the same email again; they keep their history | Owner |

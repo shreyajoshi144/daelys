@@ -25,7 +25,9 @@ export function Shell({ me, route, onSignOut, children }) {
   const projects = useLoad(() => api.projects(), []);
   const health = useLoad(() => api.health(), []);
   const pending = useLoad(() => api.proposals("pending"), [route[0]]);
+  const session = useLoad(() => api.session(), []); // keeps the scenario clock current as events arrive
   useLiveUpdates(health.reload);
+  useLiveUpdates(session.reload);
   useEffect(() => {
     setOpen(false);
   }, [route.join("/")]);
@@ -81,7 +83,7 @@ export function Shell({ me, route, onSignOut, children }) {
               ? html`<a href="#/projects">Projects</a><span class="sep">/</span><span class="here">${project.name}${route[2] === "plan" ? " · Plan review" : ""}</span>`
               : html`<span class="here">${SECTIONS[section] || "Projects"}</span>`}
           </nav>
-          <${WorkspaceClock} clockNow=${me.clock_now} />
+          <${WorkspaceClock} clockNow=${(session.data || me).clock_now} />
         </header>
         <main class="page">${children}</main>
       </div>

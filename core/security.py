@@ -63,6 +63,28 @@ def issue_token(principal: Principal, now: datetime | None = None) -> str:
     return jwt.encode(claims, settings.jwt_secret.get_secret_value(), algorithm=ALGORITHM)
 
 
+def renewed_token(token: str, now: datetime | None = None) -> str | None:
+    """A fresh token for the same principal once `token` is past half its lifetime, so people who keep working
+    stay signed in. None while it is still young or if it doesn't verify."""
+    settings = get_settings()
+    try:
+        claims = jwt.decode(
+            token,
+            settings.jwt_secret.get_secret_value(),
+            algorithms=[ALGORITHM],
+            audience=AUDIENCE,
+            issuer=ISSUER,
+        )
+        principal = Principal(UUID(claims["sub"]), UUID(claims["tenant_id"]), Role(claims["role"]))
+    except (jwt.PyJWTError, ValueError, KeyError):
+        return None
+    now = now or datetime.now(UTC)
+    age = now - datetime.fromtimestamp(claims["iat"], UTC)
+    if age < timedelta(minutes=settings.jwt_ttl_minutes) / 2:
+        return None
+    return issue_token(principal, now)
+
+
 def decode_token(token: str) -> Principal:
     try:
         claims = jwt.decode(

@@ -18,8 +18,9 @@ spec-driven sprints, the build phase delivered the whole loop:
 Teams can also start without the builder: a team deploys its own copy for free, sets up its workspace, invites
 people by link and chooses whose AI key is used, including a capped free tier (M8).
 
-Every functional requirement that doesn't depend on an external account is met. The test suite has 180 tests
-(179 passed, 1 skipped), with 83% coverage, and CI passed on the first push. The risk suite flags every labelled slip, on average 2.64 days before
+Every functional requirement that doesn't depend on an external account is met. The test suite has 190 tests
+(189 passed, 1 skipped), with 83% coverage, and CI passed on the first push. A pre-deployment audit then found and
+fixed 17 issues, including two that would have blocked a public demo ([audit](PRE_DEPLOYMENT_AUDIT.md)). The risk suite flags every labelled slip, on average 2.64 days before
 the due date. The safety suite passes 11 of 11 adversarial cases and gates CI.
 
 What is **not** done is the evidence that it works in the real world:
@@ -84,10 +85,10 @@ Full detail: [QA report](QA_REPORT.md).
 
 | Measure | Result |
 | --- | --- |
-| Tests | 180: 179 passed, 1 skipped (needs macOS speech tools) |
+| Tests | 190: 189 passed, 1 skipped (needs macOS speech tools) |
 | Coverage | 83% |
 | Lint, types, dependency audit | Clean |
-| Defects found outside the test suite | 13, all fixed with a regression test or guard |
+| Defects found outside the test suite | 13 during the build, all fixed; 20 in the pre-deployment audit: 17 fixed with 10 regression tests, 2 accepted, 1 tracked |
 | Open functional defects | 0 |
 | Model-dependent bench suites | Not run (no key) |
 

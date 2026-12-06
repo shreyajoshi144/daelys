@@ -9,9 +9,11 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from api.deps import SESSION_COOKIE
 from api.routes import (
     auth,
     collab,
@@ -25,6 +27,7 @@ from api.routes import (
     work_items,
     workspace,
 )
+from api.routes.auth import set_session_cookie
 from core import queue
 from core.ai_access import FreeTierExhausted
 from core.config import get_settings
@@ -33,6 +36,7 @@ from core.errors import NotConfigured
 from core.logging import configure_logging
 from core.realtime import broadcaster
 from core.secrets import SecretUnreadable
+from core.security import renewed_token
 
 log = logging.getLogger("daelys.api")
 
@@ -72,9 +76,22 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await get_engine().dispose()
 
 
+def _renew_session(request: Request, response: Response) -> None:
+    """Sliding sessions: once a session cookie is past half its life, a successful request renews it, so
+    people who keep working aren't signed out mid-task. Responses that set the cookie themselves (sign-in,
+    sign-out) are left alone."""
+    token = request.cookies.get(SESSION_COOKIE)
+    if not token or response.status_code >= 400 or "set-cookie" in response.headers:
+        return
+    if (fresh := renewed_token(token)) is not None:
+        set_session_cookie(response, fresh)
+
+
 def create_app() -> FastAPI:
     app = FastAPI(title="Daelys API", version="0.1.0", lifespan=lifespan)
     secure = get_settings().cookie_secure  # served over HTTPS: tell browsers to stay on HTTPS
+    # Compress responses over 1 KB; Starlette leaves server-sent event streams uncompressed.
+    app.add_middleware(GZipMiddleware, minimum_size=1000)
 
     @app.middleware("http")
     async def access_log(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
@@ -84,6 +101,7 @@ def create_app() -> FastAPI:
         started = time.perf_counter()
         response = await call_next(request)
         response.headers["x-request-id"] = request_id
+        _renew_session(request, response)
         response.headers["x-content-type-options"] = "nosniff"
         response.headers["referrer-policy"] = "strict-origin-when-cross-origin"
         if secure:

@@ -19,7 +19,7 @@ const MODE_TEXT = {
   },
 };
 
-function AiAccess() {
+function AiAccess({ locked }) {
   const { data, error, reload } = useLoad(() => api.aiSettings(), []);
   const [draft, setDraft] = useState(null);
   const [saveError, setSaveError] = useState(null);
@@ -59,6 +59,7 @@ function AiAccess() {
     <p class="muted small">Planning, explanations, proposals, meeting extraction, summaries and Ask use a model.
       Everything else works without one.</p>
     <form onSubmit=${save}>
+      <fieldset disabled=${locked} class="plain-fieldset">
       <div class="choices" role="radiogroup" aria-label="How this workspace reaches a model">
         ${data.available_modes.map((mode) => html`<label key=${mode} class=${`choice${form.mode === mode ? " on" : ""}`}>
           <input type="radio" name="mode" value=${mode} checked=${form.mode === mode} onChange=${() => set({ mode })} />
@@ -81,15 +82,16 @@ function AiAccess() {
         <p class="muted small">Stored encrypted. Only the last four characters are ever shown again.</p>
       </div>`}
       <${ErrorNote} error=${saveError} />
-      <div class="row"><button type="submit" class="primary" disabled=${busy || data.available_modes.length === 0}>${busy ? "Saving…" : "Save"}</button>
-        ${draft && html`<button type="button" onClick=${() => setDraft(null)}>Cancel</button>`}</div>
+      ${!locked && html`<div class="row"><button type="submit" class="primary" disabled=${busy || data.available_modes.length === 0}>${busy ? "Saving…" : "Save"}</button>
+        ${draft && html`<button type="button" onClick=${() => setDraft(null)}>Cancel</button>`}</div>`}
+      </fieldset>
     </form>
   </section>`;
 }
 
 const ROLES = ["owner", "lead", "member", "viewer"];
 
-function Team({ me }) {
+function Team({ me, locked }) {
   const members = useLoad(() => api.members(), []);
   const invites = useLoad(() => api.invites(), []);
   const [role, setRole] = useState("member");
@@ -141,13 +143,13 @@ function Team({ me }) {
 
   return html`<section class="card settings-card" aria-labelledby="team-title">
     <h3 id="team-title"><${Icon} name="users" small /> Team</h3>
-    <form class="row invite-form" onSubmit=${invite}>
+    ${locked ? null : html`<form class="row invite-form" onSubmit=${invite}>
       <label class="inline-label small">Role<select value=${role} onChange=${(e) => setRole(e.target.value)}>
         <option value="lead">Lead</option><option value="member">Member</option><option value="viewer">Viewer</option></select></label>
       <label class="inline-label small">Email (optional)<input type="email" value=${email} onInput=${(e) => setEmail(e.target.value)}
         placeholder="Only this person can use it" /></label>
       <button type="submit" class="primary">Create invite link</button>
-    </form>
+    </form>`}
     <${ErrorNote} error=${error} />
     ${link && html`<div class="copy-link"><input readonly value=${link} onFocus=${(e) => e.target.select()} aria-label="Invite link" />
       <button onClick=${copy}>Copy</button>
@@ -156,10 +158,10 @@ function Team({ me }) {
     <h4>People</h4>
     ${members.data ? html`<table class="members"><tbody>${members.data.map((m) => html`<tr key=${m.id}>
       <td>${m.display_name}${m.id === me.user_id ? html` <span class="muted small">(you)</span>` : null}</td>
-      <td><select value=${m.role} disabled=${m.id === me.user_id} aria-label=${`Role for ${m.display_name}`}
+      <td><select value=${m.role} disabled=${locked || m.id === me.user_id} aria-label=${`Role for ${m.display_name}`}
         onChange=${(e) => act(() => api.changeRole(m.id, e.target.value), "Role updated")}>
         ${ROLES.map((r) => html`<option key=${r} value=${r}>${r}</option>`)}</select></td>
-      <td>${m.id !== me.user_id && html`<button class="link" onClick=${() => remove(m)}>Remove</button>`}</td></tr>`)}</tbody></table>`
+      <td>${!locked && m.id !== me.user_id && html`<button class="link" onClick=${() => remove(m)}>Remove</button>`}</td></tr>`)}</tbody></table>`
       : html`<${Loading} label="Loading team" />`}
 
     ${invites.data && invites.data.length > 0 && html`<h4>Open invites</h4>
@@ -174,5 +176,7 @@ export function SettingsPage({ me }) {
   return html`
     <div class="page-head"><div><h1>Settings</h1>
       <p>${me.tenant_name}: how Daelys reaches an AI model, and who is on your team.</p></div></div>
-    <div class="settings-grid"><${AiAccess} /><${Team} me=${me} /></div>`;
+    ${me.is_demo && html`<p class="notice">This is the shared demo, so its AI access and team are fixed for every
+      visitor. In your own workspace, owners change them here.</p>`}
+    <div class="settings-grid"><${AiAccess} locked=${me.is_demo} /><${Team} me=${me} locked=${me.is_demo} /></div>`;
 }

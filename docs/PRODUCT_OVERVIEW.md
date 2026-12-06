@@ -64,7 +64,7 @@ flowchart LR
 | **Weekly summaries** | Per lane, Monday to Monday, every sentence cited | `agents/writers.py` |
 | **Ask Daelys** | Questions answered only from what your role may see, with sources | `core/insights.py`, `core/retrieval.py` |
 | **Duplicates** | Similar tasks are suggested for a lead to confirm or dismiss. Nothing is merged automatically | `core/insights.py` |
-| **Time machine** | The board as it was at any moment, and replays of a scenario into a copy of the workspace | `rules/engine.py`, `core/sandbox.py` |
+| **Time machine** | The board as it was at any moment, and scenario replays (API); in the demo, Play week 2 replays into the demo itself | `rules/engine.py`, `core/sandbox.py` |
 | **Audit log** | Every proposal step and action, by person or agent | `GET /audit` |
 | **Live updates** | The board refreshes when risk changes, through Postgres `NOTIFY` and server-sent events | `core/realtime.py` |
 | **Team setup** | A team's own copy is set up by its first visitor; a hosted server lets anyone create a workspace. Owners invite people with single-use links and manage roles | `core/workspaces.py` |
@@ -90,14 +90,16 @@ default); tier 3 always needs a person.
 | Join | `#/join/<workspace>/<token>` | Accept an invite: name, email, a new password |
 | Sign in | `#/login`, `#/login/<workspace>` | Workspace, email and password; links to setup, signup or the demo, depending on the server |
 | Onboarding | after the first sign-in | Three skippable steps: welcome, where risk comes from, who approves |
-| Projects | `#/projects` | Greeting, workspace health, project cards, demo reset and time machine for owners |
+| Projects | `#/projects` | Greeting, workspace health, project cards; a "Get started" checklist in a new workspace; in the demo, Play week 2 and Reset to week 1 |
 | Project board | `#/projects/<id>` | Lanes of tasks with risk tags, the why panel, weekly summaries, dependency graph |
 | Plan review | `#/projects/<id>/plan/<draft>` | The proposed plan beside the brief; hovering a task highlights its source sentence |
 | Proposals | `#/proposals` | The inbox: pending, approved, executed, rejected, with exact previews |
 | Meetings | `#/meetings`, `#/meetings/<id>` | Upload transcripts or audio, see extracted items with their lines, map speakers |
 | Ask | `#/ask` | Questions answered with sources |
 | Audit log | `#/audit` | Owners and leads only |
-| Settings | `#/settings` | Owners: AI access and the team (invites, roles, removal) |
+| Settings | `#/settings` | Owners: AI access and the team (invites, roles, removal); read-only in the demo |
+| Demo | `#/demo` | One-click entry to the demo when the server allows it (`DEMO_PUBLIC`) |
+| Not found | any other address | Says the page doesn't exist and links back to projects |
 | Event | `#/events/<id>` | One piece of evidence, as recorded |
 
 The look is described in [Design system](DESIGN_SYSTEM.md).

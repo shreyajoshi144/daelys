@@ -3,7 +3,7 @@ import { html, navigate, useEffect, useRoute, useState } from "./lib.js";
 import { Shell } from "./shell.js";
 import { LandingPage } from "./pages/landing.js";
 import { LoginPage } from "./pages/login.js";
-import { JoinPage, SetupPage, SignupPage } from "./pages/account.js";
+import { DemoEntry, JoinPage, NotFound, SetupPage, SignupPage } from "./pages/account.js";
 import { SettingsPage } from "./pages/settings.js";
 import { PlanReviewPage } from "./pages/plan.js";
 import { ProjectPage } from "./pages/project.js";
@@ -27,13 +27,18 @@ function workspacePage(route, me) {
   if (route[0] === "proposals") return html`<${ProposalsPage} canEdit=${canEdit} />`;
   if (route[0] === "audit" && canEdit) return html`<${AuditPage} />`;
   if (route[0] === "settings" && me.role === "owner") return html`<${SettingsPage} me=${me} />`;
-  if (route[0] === "events" && route[1]) return html`<${EventPage} eventId=${route[1]} />`;
-  if (route[0] === "projects" && route[1]) return html`<${ProjectPage} projectId=${route[1]} canEdit=${canEdit} clockNow=${me.clock_now} />`;
-  return html`<${ProjectsPage} canEdit=${canEdit} isOwner=${me.role === "owner"} isDemo=${me.is_demo} me=${me} />`;
+  if (route[0] === "events" && route[1]) return html`<${EventPage} eventId=${route[1]} isDemo=${me.is_demo} />`;
+  if (route[0] === "projects" && route[1]) {
+    return html`<${ProjectPage} projectId=${route[1]} canEdit=${canEdit} canComment=${me.role !== "viewer"} clockNow=${me.clock_now} />`;
+  }
+  if (route.length === 0 || route[0] === "projects") {
+    return html`<${ProjectsPage} canEdit=${canEdit} isOwner=${me.role === "owner"} isDemo=${me.is_demo} me=${me} />`;
+  }
+  return html`<${NotFound} />`;
 }
 
 // Screens anyone can open signed out. Setup, signup and invite links stay put even when signed in elsewhere.
-const ACCOUNT_ROUTES = ["setup", "signup", "join"];
+const ACCOUNT_ROUTES = ["setup", "signup", "join", "demo"];
 const isPublicRoute = (r) => r.length === 0 || r[0] === "login" || ACCOUNT_ROUTES.includes(r[0]);
 
 let returnTo = null; // in-app path to open after sign-in (memory only; never taken from the URL)
@@ -44,7 +49,7 @@ function App() {
   const [onboardedNow, setOnboardedNow] = useState(null); // user id that just finished the tour this visit
 
   useEffect(() => {
-    api.me().then(setMe).catch(() => setMe(null));
+    api.session().then(setMe).catch(() => setMe(null)); // null when signed out: no error in the console
     const signedOut = () => setMe(null); // a request got 401: the session expired
     window.addEventListener("daelys:signed-out", signedOut);
     return () => window.removeEventListener("daelys:signed-out", signedOut);
@@ -74,6 +79,7 @@ function App() {
     return html`<${LoginPage} workspace=${route[1]} onSignedIn=${setMe} />`;
   }
   if (route.length === 0 && !me) return html`<${LandingPage} />`;
+  if (route[0] === "demo") return html`<${DemoEntry} onSignedIn=${setMe} />`;
   if (route[0] === "setup") return html`<${SetupPage} onSignedIn=${setMe} />`;
   if (route[0] === "signup") return html`<${SignupPage} onSignedIn=${setMe} />`;
   if (route[0] === "join" && route[1] && route[2]) return html`<${JoinPage} slug=${route[1]} token=${route[2]} onSignedIn=${setMe} />`;

@@ -93,7 +93,12 @@ async def workspace_llm(tenant_id: UUID) -> LLM:
             f"AI access '{ai.mode}' isn't available on this server; choose another in Settings"
         )
     if ai.mode == "deployment":
-        return get_llm()
+        try:
+            return get_llm()
+        except NotConfigured as exc:
+            raise NotConfigured(
+                "No AI key is set up for this workspace yet. An owner can add one in Settings → AI access."
+            ) from exc
     if ai.mode == "free":
         free_key = get_settings().free_tier_gemini_api_key
         assert free_key is not None  # guaranteed by available_modes()

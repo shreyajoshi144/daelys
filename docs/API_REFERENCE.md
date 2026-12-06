@@ -7,6 +7,8 @@ running. This page lists every route with who may call it.
 
 | Topic | Rule |
 | --- | --- |
+| **Sessions** | Cookie sessions renew on activity once past half their lifetime (`JWT_TTL_MINUTES`); a signed-out token stays valid until it expires (stateless) |
+| **Demo workspaces** | Invites, role changes, removals and AI-settings changes answer 403 |
 | **Authentication** | The web app uses an httpOnly `daelys_session` cookie from `POST /auth/session`. Scripts can use `Authorization: Bearer <token>` from `POST /auth/login` |
 | **CSRF** | Any write authenticated by the cookie must send `X-Daelys-CSRF: 1` |
 | **Roles** | `owner` > `lead` > `member` > `viewer`. The role is read from `memberships` on every request; the token's claim isn't trusted. "Lead" below means owner or lead |
@@ -29,6 +31,8 @@ running. This page lists every route with who may call it.
 | POST | `/auth/session` | public | The same, as a session cookie for the web app |
 | DELETE | `/auth/session` | public | Sign out (clears the cookie) |
 | GET | `/auth/me` | any member | Name, role, workspace, whether it's a demo, the workspace clock |
+| GET | `/auth/session` | public | The same as `/auth/me`, or `null` when signed out (no error) |
+| POST | `/auth/demo` | public, only with `DEMO_PUBLIC=true` | Signs in to the demo workspace as its owner |
 | GET | `/members` | any member | People in the workspace |
 
 ### Setup, signup and invites
@@ -38,7 +42,7 @@ running. This page lists every route with who may call it.
 | GET | `/auth/options` | public | What this server offers: `mode`, `setup_needed`, `signup_open`, `free_tier`, `demo_workspace` |
 | POST | `/auth/setup` | public, self-hosted, only while no workspace exists | Create the first workspace and its owner; signs in |
 | POST | `/auth/signup` | public, hosted only | Create a workspace and its owner; signs in |
-| GET | `/auth/invites/{slug}/{token}` | public | Workspace name, role and email of an open invite |
+| POST | `/auth/invites/lookup` | public | Workspace name, role and email of an open invite (`tenant`, `token` in the body, so tokens never appear in URLs or logs) |
 | POST | `/auth/invites/accept` | public | Join with name, email and a password; signs in. A removed member invited back keeps their account |
 | GET | `/invites` | owner | Open invites |
 | POST | `/invites` | owner | Create a single-use, 7-day invite (`role`, optional `email`); the token is in this response only |
@@ -140,6 +144,7 @@ running. This page lists every route with who may call it.
 | Method | Path | Access | Purpose |
 | --- | --- | --- | --- |
 | POST | `/admin/reset-scenario` | owner, demo workspaces only | Reset to the end of week 1 (403 in a real workspace) |
+| POST | `/admin/play-week-2` | owner, demo workspaces only | Replay week 2 into the demo, paced over about a minute |
 
 ## Typed actions
 

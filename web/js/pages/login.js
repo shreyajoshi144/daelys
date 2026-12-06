@@ -1,7 +1,7 @@
 import { api } from "../api.js";
 import { Mark } from "../icons.js";
 import { ErrorNote, html, navigate, useState } from "../lib.js";
-import { primaryAction, useOptions } from "../options.js";
+import { demoPath, primaryAction, useOptions } from "../options.js";
 import { Collage } from "../ui.js";
 
 const LAST_WORKSPACE = "daelys.lastWorkspace";
@@ -31,8 +31,8 @@ export function AuthFrame({ children }) {
     <div class="collage-top"><nav class="nav-pill" aria-label="Main">
       <a class="home" href="#/" aria-label="Daelys home"><${Mark} /></a>
       <a class="navlink" href="#/">Back to home</a>
-      ${options && options.demo_workspace
-        ? html`<button class="primary" onClick=${() => navigate(`/login/${options.demo_workspace}`)}>Open the demo <span class="arrow-chip">→</span></button>`
+      ${demoPath(options)
+        ? html`<button class="primary" onClick=${() => navigate(demoPath(options))}>Open the demo <span class="arrow-chip">→</span></button>`
         : onMainAction && html`<button class="primary" onClick=${() => navigate(onMainAction.path)}>${onMainAction.label} <span class="arrow-chip">→</span></button>`}
     </nav></div>
     <${Collage}>${children}<//>
@@ -117,6 +117,6 @@ export function LoginPage({ workspace, onSignedIn }) {
       <p class="sub">Ask your workspace owner for an invite link. It works once, sets your role, and lets you
         choose your own password.</p>
       ${options && options.demo_workspace && html`<p class="sub">Just looking around? The demo workspace has a full launch to explore.</p>
-        <button class="primary" onClick=${() => { setView("signin"); navigate(`/login/${options.demo_workspace}`); }}>Open the demo</button>`}<//>`}
+        <button class="primary" onClick=${() => { setView("signin"); navigate(demoPath(options)); }}>Open the demo</button>`}<//>`}
   <//>`;
 }

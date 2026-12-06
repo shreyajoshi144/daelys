@@ -6,7 +6,7 @@ import {
 import { Loading } from "../ui.js";
 import { WhyPanel } from "./why.js";
 
-export function ProjectPage({ projectId, canEdit, clockNow }) {
+export function ProjectPage({ projectId, canEdit, canComment, clockNow }) {
   const project = useLoad(() => api.project(projectId), [projectId]);
   const items = useLoad(() => api.workItems(projectId), [projectId]);
   const briefs = useLoad(() => api.briefs(projectId), [projectId]);
@@ -41,7 +41,7 @@ export function ProjectPage({ projectId, canEdit, clockNow }) {
           ${graph.data && html`<${DependencyGraph} nodes=${graph.data.nodes} edges=${graph.data.edges} onSelect=${setSelected} />`}
         </section>
       </div>
-      ${selected && html`<${WhyPanel} itemId=${selected} version=${version} canEdit=${canEdit} onClose=${() => setSelected(null)} />`}
+      ${selected && html`<${WhyPanel} itemId=${selected} version=${version} canEdit=${canEdit} canComment=${canComment} onClose=${() => setSelected(null)} />`}
     </div>
     <section>
       <h2>Briefs</h2>

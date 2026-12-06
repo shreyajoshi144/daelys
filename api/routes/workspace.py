@@ -37,6 +37,11 @@ class NewWorkspaceIn(BaseModel):
     password: Password
 
 
+class InviteLookupIn(BaseModel):
+    tenant: Annotated[str, Field(min_length=2, max_length=63)]
+    token: str = Field(min_length=20, max_length=100)
+
+
 class AcceptInviteIn(BaseModel):
     tenant: Slug
     token: str = Field(min_length=20, max_length=100)
@@ -90,7 +95,40 @@ async def options() -> dict[str, Any]:
         "signup_open": settings.daelys_mode == "hosted",
         "free_tier": settings.free_tier_gemini_api_key is not None,
         "demo_workspace": DEMO_SLUG if await resolve_tenant_slug(DEMO_SLUG) else None,
+        "demo_public": settings.demo_public and await resolve_tenant_slug(DEMO_SLUG) is not None,
     }
+
+
+@router.post("/auth/demo", status_code=status.HTTP_204_NO_CONTENT)
+async def enter_demo(request: Request, response: Response) -> None:
+    """One click into the shared demo workspace as its owner, when the operator has made the demo public.
+    Demo workspaces refuse team and AI-settings changes, so a visitor can explore and reset, not take over."""
+    if not get_settings().demo_public:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "the demo isn't public on this server")
+    if not await allow(f"demo:ip:{_client_ip(request)}", get_settings().login_rate_limit_per_minute):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "too many attempts; wait a minute")
+    tenant_id = await resolve_tenant_slug(DEMO_SLUG)
+    if tenant_id is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "there's no demo workspace on this server")
+    async with tenant_tx(tenant_id) as s:
+        owner = await s.scalar(
+            text("""
+                SELECT u.id FROM users u
+                JOIN memberships m ON m.user_id = u.id JOIN tenants t ON t.id = u.tenant_id
+                WHERE m.role = 'owner' AND t.is_demo ORDER BY u.created_at LIMIT 1
+            """)
+        )
+    if owner is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "there's no demo workspace on this server")
+    set_session_cookie(response, issue_token(Principal(UUID(str(owner)), tenant_id, Role.owner)))
+
+
+async def _refuse_in_demo(session: Any) -> None:
+    if await session.scalar(text("SELECT is_demo FROM tenants")):
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "The demo workspace's team and AI settings are fixed so every visitor sees the same demo.",
+        )
 
 
 @router.post("/auth/setup", status_code=status.HTTP_201_CREATED)
@@ -131,16 +169,17 @@ async def signup(body: NewWorkspaceIn, request: Request, response: Response) -> 
     return {"tenant": body.slug}
 
 
-@router.get("/auth/invites/{slug}/{token}")
-async def invite_details(slug: str, token: str, request: Request) -> dict[str, Any]:
+@router.post("/auth/invites/lookup")
+async def invite_details(body: InviteLookupIn, request: Request) -> dict[str, Any]:
+    """The token travels in the body, never the URL, so it can't end up in access logs."""
     if not await allow(f"invite:ip:{_client_ip(request)}", get_settings().login_rate_limit_per_minute):
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "too many attempts; wait a minute")
-    tenant_id = await resolve_tenant_slug(slug)
+    tenant_id = await resolve_tenant_slug(body.tenant.lower())
     if tenant_id is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "this invite link isn't valid")
     async with tenant_tx(tenant_id) as s:
         try:
-            invite = await workspaces.open_invite(s, token)
+            invite = await workspaces.open_invite(s, body.token)
         except workspaces.InviteInvalid:
             raise HTTPException(
                 status.HTTP_404_NOT_FOUND, "this invite link is used, expired or revoked"
@@ -195,6 +234,8 @@ async def list_invites(principal: OwnerPrincipal) -> list[dict[str, Any]]:
 @router.post("/invites", status_code=status.HTTP_201_CREATED)
 async def create_invite(body: InviteIn, principal: OwnerPrincipal) -> dict[str, Any]:
     """The token appears in this response only. Share the path; it works once, for 7 days."""
+    async with tenant_tx(principal.tenant_id) as s:
+        await _refuse_in_demo(s)
     invite_id, token = await workspaces.create_invite(
         principal.tenant_id, principal.user_id, Role(body.role), body.email
     )
@@ -206,6 +247,7 @@ async def create_invite(body: InviteIn, principal: OwnerPrincipal) -> dict[str, 
 @router.delete("/invites/{invite_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def revoke_invite(invite_id: UUID, principal: OwnerPrincipal) -> None:
     async with tenant_tx(principal.tenant_id) as s:
+        await _refuse_in_demo(s)
         done = await s.execute(
             text(
                 "UPDATE invites SET revoked_at = now() "
@@ -224,6 +266,7 @@ async def _owner_count(s: Any) -> int:
 @router.put("/members/{user_id}/role", status_code=status.HTTP_204_NO_CONTENT)
 async def change_role(user_id: UUID, body: RoleIn, principal: OwnerPrincipal) -> None:
     async with tenant_tx(principal.tenant_id) as s:
+        await _refuse_in_demo(s)
         current = await s.scalar(text("SELECT role FROM memberships WHERE user_id = :u"), {"u": user_id})
         if current is None or current == "agent":
             raise HTTPException(status.HTTP_404_NOT_FOUND, "no member with that id")
@@ -240,6 +283,7 @@ async def remove_member(user_id: UUID, principal: OwnerPrincipal) -> None:
     if user_id == principal.user_id:
         raise HTTPException(status.HTTP_409_CONFLICT, "you can't remove yourself")
     async with tenant_tx(principal.tenant_id) as s:
+        await _refuse_in_demo(s)
         current = await s.scalar(text("SELECT role FROM memberships WHERE user_id = :u"), {"u": user_id})
         if current is None or current == "agent":
             raise HTTPException(status.HTTP_404_NOT_FOUND, "no member with that id")
@@ -256,7 +300,9 @@ async def remove_member(user_id: UUID, principal: OwnerPrincipal) -> None:
 async def get_ai_settings(principal: OwnerPrincipal) -> dict[str, Any]:
     async with tenant_tx(principal.tenant_id) as s:
         ai = await load_settings(s)
+        is_demo = bool(await s.scalar(text("SELECT is_demo FROM tenants")))
     return {
+        "locked": is_demo,
         "mode": ai.mode,
         "provider": ai.provider,
         "model": ai.model,
@@ -270,6 +316,8 @@ async def get_ai_settings(principal: OwnerPrincipal) -> dict[str, Any]:
 
 @router.put("/settings/ai", status_code=status.HTTP_204_NO_CONTENT)
 async def put_ai_settings(body: AiSettingsIn, principal: OwnerPrincipal) -> None:
+    async with tenant_tx(principal.tenant_id) as s:
+        await _refuse_in_demo(s)
     if body.mode not in available_modes():
         raise HTTPException(status.HTTP_400_BAD_REQUEST, f"'{body.mode}' isn't available on this server")
     ciphertext = key_hint = provider = model = None

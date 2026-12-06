@@ -34,6 +34,8 @@ services:
         value: "false"
       - key: SEED_USER_PASSWORD
         sync: false
+      - key: DEMO_PUBLIC             # "true" with the demo loaded: visitors enter it in one click, no password
+        value: "false"
       - key: GEMINI_API_KEY          # optional: this server's own key, used by workspaces on "This server's keys"
         sync: false
       - key: LLM_ROUTES              # which model the server's own key uses

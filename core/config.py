@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     # self_hosted: one team's own copy (first-run setup, then invites). hosted: open signup, many workspaces.
     daelys_mode: Literal["self_hosted", "hosted"] = "self_hosted"
     signup_rate_limit_per_hour: int = Field(default=5, ge=1)
+    demo_public: bool = False  # anyone may enter the demo workspace in one click (a public portfolio demo)
     daelys_secrets_key: SecretStr | None = None  # any long random string; encrypts workspace API keys
 
     anthropic_api_key: SecretStr | None = None

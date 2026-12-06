@@ -11,9 +11,10 @@
 
 | Check | Result | Date |
 | --- | --- | --- |
-| Automated tests | **180 tests: 179 passed, 1 skipped.** The skip needs macOS speech tools and the Notiv repository | 2026-11-26 |
-| Line coverage | **83%** | 2026-11-26 |
-| Lint and types | `ruff check`, `ruff format --check` and `mypy` (97 source files) clean | 2026-11-26 |
+| Automated tests | **190 tests: 189 passed, 1 skipped.** The skip needs macOS speech tools and the Notiv repository | 2026-12-05 |
+| Line coverage | **83%** | 2026-12-05 |
+| Lint and types | `ruff check`, `ruff format --check` and `mypy` (98 source files) clean | 2026-12-05 |
+| Pre-deployment audit | 20 issues found by live probing and a browser walkthrough; 17 fixed and re-verified. Verdict: ready with warnings ([audit](PRE_DEPLOYMENT_AUDIT.md)) | 2026-12-05 |
 | CI on GitHub | Lint, tests, migrations and the safety gate passed on the first push | 2026-11-26 |
 | Dependency audit | `pip-audit --strict`: no known vulnerabilities | 2026-11-19 |
 | Risk suite (3 draft scenarios) | Precision **1.00**, recall **1.00**, **2.64 days** before the due date, detection delay **0**, evidence cites cause **0.92** | 2026-11-19 |
@@ -60,7 +61,7 @@ Every functional requirement in the [PRD](PRD.md#5-functional-requirements) maps
 | NFR-07 (accessibility) | Measured contrast ratios | Partly: two text colours below AA |
 | NFR-09 (cost) | Free-tier cap tests, including the total cap and the 429 message | Pass |
 
-Numbers in brackets are test functions; with parametrised cases they make the 180 tests.
+Numbers in brackets are test functions; with parametrised cases and `test_audit_fixes.py` (10) they make the 190 tests.
 
 ## 4. Test areas in detail
 
@@ -89,6 +90,7 @@ Numbers in brackets are test functions; with parametrised cases they make the 18
 | M6 | 159 tests | — |
 | M7 | 158 passed, 1 skipped | 83% |
 | M8 | 179 passed, 1 skipped | 83% |
+| Pre-deployment audit | 189 passed, 1 skipped | 83% |
 
 "—" means coverage wasn't recorded for that milestone.
 
@@ -132,7 +134,7 @@ or a guard.
 
 ```bash
 make up && make migrate && make seed
-make test          # 180 tests
+make test          # 190 tests
 make cov           # with coverage
 make lint          # ruff, format check, mypy (needs the dev requirements installed)
 make bench         # DaelysBench; model suites report n/a without a key

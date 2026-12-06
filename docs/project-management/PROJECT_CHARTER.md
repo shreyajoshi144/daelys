@@ -54,7 +54,7 @@ The reasons are in the [case study](../CASE_STUDY.md#what-i-cut-and-why).
 | Working application (API, worker, web app) | `api/`, `workers/`, `web/` |
 | Risk engine, agents and prompts | `rules/`, `agents/` |
 | Evaluation harness (DaelysBench, 7 suites) | `evaluation/` |
-| Test suite (180 tests against real services) | `tests/` |
+| Test suite (190 tests against real services) | `tests/` |
 | Production image and deployment blueprint | `Dockerfile`, `render.yaml` |
 | Product, engineering and project documentation | `docs/` |
 

@@ -17,6 +17,7 @@ lists every variable with a one-line comment. Anything optional that is missing 
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `DAELYS_MODE` | `self_hosted` | `self_hosted`: one team's copy; the first visitor creates the workspace at `/#/setup`, then invites. `hosted`: anyone creates a workspace at `/#/signup`, and workspaces can't use this server's own keys |
+| `DEMO_PUBLIC` | false | Anyone may enter the demo workspace in one click as its owner; its team and AI settings stay fixed |
 | `SIGNUP_RATE_LIMIT_PER_HOUR` | 5 | Signups and first-run setups per client IP per hour |
 | `DAELYS_SECRETS_KEY` | — | Any long random string; encrypts workspaces' own API keys. Empty: workspaces can't save a key. Keep it stable across deploys |
 | `RUN_WORKER_IN_API` | false | Run the job worker inside the API process (one free web service). Compose runs a separate worker instead |
@@ -35,7 +36,7 @@ lists every variable with a one-line comment. Anything optional that is missing 
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `JWT_TTL_MINUTES` | 60 | Token and session lifetime (1–1440) |
+| `JWT_TTL_MINUTES` | 60 | Token and session lifetime (1–1440); web sessions renew on activity after half of it |
 | `LOGIN_RATE_LIMIT_PER_MINUTE` | 10 | Login attempts per client IP and per account |
 | `COOKIE_SECURE` | false | Mark the session cookie `Secure` and send HSTS. **Set true** anywhere served over HTTPS |
 | `FORWARDED_ALLOW_IPS` | — | Read by uvicorn. Set to the load balancer so per-IP limits see real clients (Render: `*`) |

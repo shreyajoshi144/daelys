@@ -39,6 +39,7 @@ Daelys was planned and delivered as a project, and every artifact is in
 | [Product backlog](docs/project-management/PRODUCT_BACKLOG.md) | User stories, definition of done, open backlog, technical debt |
 | [Risk register](docs/project-management/RISK_REGISTER.md) | 24 risks with mitigation and status, and the issues that happened |
 | [QA report](docs/project-management/QA_REPORT.md) | Test strategy, requirements coverage, results and defect log |
+| [Pre-deployment audit](docs/project-management/PRE_DEPLOYMENT_AUDIT.md) | Every route, role and screen tested before deploying; issues found, fixed and re-verified; verdict |
 | [Closure report](docs/project-management/CLOSURE_REPORT.md) | Objectives vs outcomes, scope changes, lessons learned, handover |
 
 ## Screenshots
@@ -112,8 +113,9 @@ Daelys runs without anyone from this project being involved, and it costs nothin
 | This server's keys | Whoever deployed the server | For your own copy: set `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` when deploying |
 | Free tier | The server's operator, on Google's free Gemini tier | Daily limits per workspace and in total. Google's free tier may use requests to improve its products, so use your own key for confidential work |
 
-Everything except the AI features (the board, risk, evidence, approvals, audit, meetings from transcripts) works
-with no key at all.
+A new team needs one of these to get tasks onto its board: a plan from its brief needs AI access (a free Gemini
+key is enough), and GitHub needs a GitHub App. Once tasks exist, risk, evidence, approvals, the audit log and
+meetings from transcripts work without any key. Adding tasks by hand is on the backlog (PB-16).
 
 **One server for many teams instead:** set `DAELYS_MODE=hosted` and anyone can create a workspace at `/#/signup`.
 Add `FREE_TIER_GEMINI_API_KEY` to offer the capped free tier. Without a billing account on that key, Google
@@ -129,10 +131,11 @@ cp .env.example .env      # set JWT_SECRET (32+ chars) and SEED_USER_PASSWORD; c
 make up && make migrate && make seed
 ```
 
-Open `http://localhost:8000` (or your `API_HOST_PORT`). Click **Open the demo**, then sign in to workspace
-`tiffin-box` as `meera@tiffinbox.example` with your `SEED_USER_PASSWORD`. The demo starts at the end of week 1, on
-track. Projects → **Time machine** replays weeks 1–2 into a copy of the workspace (`tiffin-box-replay-…`, same
-login), where you can watch the launch flip to **At risk**. **Reset scenario** puts the demo back to week 1.
+Open `http://localhost:8000` (or your `API_HOST_PORT`) and click **Open the demo**. With `DEMO_PUBLIC=true` you go
+straight in; otherwise sign in to workspace `tiffin-box` as `meera@tiffinbox.example` with your
+`SEED_USER_PASSWORD`. The demo starts at the end of week 1, on track. On Projects, **Play week 2** replays the second
+week into the demo over about a minute: open the project and watch it turn **At risk**. **Reset to week 1** starts
+again.
 
 The `*_DATABASE_URL` and `REDIS_URL` values in `.env` are only used when you run Python on your host. Inside the
 containers, Compose builds them from `POSTGRES_PASSWORD` and `DAELYS_APP_PASSWORD`, so keep those in sync.
@@ -161,9 +164,9 @@ The interactive API reference is at `/docs` on a running server.
 
 ## Quality, in numbers
 
-- **180 tests** (165 test functions, some parametrised), all against real Postgres, Redis and Mailpit: 179 pass
-  and 1 needs macOS speech tools. Coverage is 83% (2026-11-26).
-- `ruff` and `mypy` are clean across 97 source files, and `pip-audit` finds no known vulnerabilities.
+- **190 tests** (175 test functions, some parametrised), all against real Postgres, Redis and Mailpit: 189 pass
+  and 1 needs macOS speech tools. Coverage is 83% (2026-12-05).
+- `ruff` and `mypy` are clean across 98 source files, and `pip-audit` finds no known vulnerabilities.
 - About 7.8k lines of application Python, 1.3k of evaluation code, 4.1k of tests, 1.8k lines of JavaScript and 9
   versioned prompts.
 - Full detail: [QA report](docs/project-management/QA_REPORT.md).

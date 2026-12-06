@@ -54,7 +54,8 @@ Same steps, with these values on the Render service:
 | `FREE_TIER_GEMINI_API_KEY` | your Gemini key | Offers the free tier. Create it without billing, so Google refuses rather than charges past its quota |
 | `FREE_TIER_DAILY_CALLS_TOTAL` | below your key's daily free quota | The hard ceiling across all workspaces |
 | `FREE_TIER_DAILY_CALLS_PER_WORKSPACE` | e.g. 40 | Keeps one workspace from using everyone's calls |
-| `SEED_DEMO_ON_START`, `SEED_USER_PASSWORD` | `true`, a demo password | Loads the Tiffin Box demo so visitors can try it |
+| `SEED_DEMO_ON_START`, `SEED_USER_PASSWORD` | `true`, a demo password | Loads the Tiffin Box demo |
+| `DEMO_PUBLIC` | `true` | Visitors enter the demo in one click as its owner, with no password. Its team and AI settings can't be changed, and Reset puts the scenario back |
 
 Signup is limited to `SIGNUP_RATE_LIMIT_PER_HOUR` per address (default 5). Workspaces on the free tier see a
 plain-language notice that Google's free tier may use requests to improve its products.
@@ -64,7 +65,7 @@ plain-language notice that Google's free tier may use requests to improve its pr
 | Feature | Without keys | Needs |
 | --- | --- | --- |
 | Setup, signup, invites, members, settings | ✅ | — |
-| Board, risk, why panel, time machine, demo reset, audit, comments | ✅ | — |
+| Board, risk, why panel, demo play and reset, audit, comments | ✅ once tasks exist | Tasks come from a plan (needs AI access) or GitHub (needs an App); adding tasks by hand is PB-16 |
 | Labelled-transcript meetings (upload, speakers) | ✅ | — |
 | Planning, explanations, proposals, meeting extraction, summaries, Ask | `503 not_configured`, or a clear daily-limit message on the free tier | Any of the three AI access options |
 | Vector search | Lexical search instead (and says so) | `VOYAGE_API_KEY` |

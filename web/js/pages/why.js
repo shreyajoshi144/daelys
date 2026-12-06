@@ -1,5 +1,5 @@
 import { api } from "../api.js";
-import { ErrorNote, html, safeExternal, useLoad, useState } from "../lib.js";
+import { ErrorNote, html, safeExternal, useEffect, useLoad, useRef, useState } from "../lib.js";
 import { Loading, toast } from "../ui.js";
 
 const RULES = {
@@ -10,9 +10,9 @@ const RULES = {
   owner_overloaded: "Owner has too much due this week",
 };
 
+// Evidence always opens Daelys's own record of the event; the event page links out to the source from there.
 export function evidenceHref(ev) {
-  const external = safeExternal(ev.payload && ev.payload.url) || safeExternal(ev.item_url);
-  return external ? { href: external, target: "_blank", rel: "noopener noreferrer" } : { href: `#/events/${ev.id}` };
+  return { href: `#/events/${ev.id}` };
 }
 
 function Detail({ details }) {
@@ -94,10 +94,15 @@ function ProposeButton({ itemId }) {
     </div>`;
 }
 
-export function WhyPanel({ itemId, onClose, version, canEdit }) {
+export function WhyPanel({ itemId, onClose, version, canEdit, canComment }) {
   const { data, error } = useLoad(() => api.itemSignals(itemId), [itemId, version]);
+  const panel = useRef(null);
+  useEffect(() => {
+    // Below 1200px the panel sits under the lanes: bring it into view, or tapping a task looks like nothing happened.
+    if (window.innerWidth <= 1200) panel.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [itemId]);
   return html`
-    <aside class="why" aria-label="Why this item is at risk">
+    <aside class="why" ref=${panel} aria-label="Why this item is at risk">
       <button class="link close" onClick=${onClose}>Close</button>
       <${ErrorNote} error=${error} />
       ${data && html`
@@ -106,16 +111,17 @@ export function WhyPanel({ itemId, onClose, version, canEdit }) {
         ${data.signals.length === 0 && html`<p class="muted">No open signals. ${data.item.projected_slip_days > 0 ? "Its risk comes from delay upstream (see the dependency graph)." : ""}</p>`}
         ${data.signals.map((s) => html`<${SignalBlock} key=${s.id} signal=${s} />`)}
         ${canEdit && data.item.status !== "done" && html`<${ProposeButton} itemId=${itemId} />`}
-        <${Comments} itemId=${itemId} version=${version} />
+        <${Comments} itemId=${itemId} version=${version} canComment=${canComment} />
       `}
     </aside>`;
 }
 
-export function EventPage({ eventId }) {
+export function EventPage({ eventId, isDemo }) {
   const { data, error } = useLoad(() => api.event(eventId), [eventId]);
   if (error) return html`<${ErrorNote} error=${error} />`;
   if (!data) return html`<${Loading} />`;
-  const external = safeExternal(data.payload && data.payload.url) || safeExternal(data.item_url);
+  // Demo events point at a fictional repository, so the link out is shown only for real workspaces.
+  const external = !isDemo && (safeExternal(data.payload && data.payload.url) || safeExternal(data.item_url));
   return html`
     <h1>Event ${data.id}</h1>
     <dl class="facts">
@@ -130,7 +136,7 @@ export function EventPage({ eventId }) {
     <pre class="payload">${JSON.stringify(data.payload, null, 2)}</pre>`;
 }
 
-function Comments({ itemId, version }) {
+function Comments({ itemId, version, canComment }) {
   const { data, reload } = useLoad(() => api.comments(itemId), [itemId, version]);
   const [body, setBody] = useState("");
   const [error, setError] = useState(null);
@@ -142,7 +148,8 @@ function Comments({ itemId, version }) {
     <section class="comments">
       <h4>Comments</h4>
       ${(data || []).map((c) => html`<p key=${c.id} class="small"><b>${c.author}</b> ${c.body} <span class="muted">${new Date(c.created_at).toLocaleString()}</span></p>`)}
-      <form class="inline" onSubmit=${submit}><input value=${body} onInput=${(e) => setBody(e.target.value)} placeholder="Add a comment" maxlength="4000" required /><button type="submit">Post</button></form>
+      ${(data || []).length === 0 && !canComment && html`<p class="muted small">No comments yet.</p>`}
+      ${canComment && html`<form class="inline" onSubmit=${submit}><input value=${body} onInput=${(e) => setBody(e.target.value)} placeholder="Add a comment" aria-label="Add a comment" maxlength="4000" required /><button type="submit">Post</button></form>`}
       <${ErrorNote} error=${error} />
     </section>`;
 }

@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from agents.plan_schema import Dropped, Plan
 
@@ -11,6 +11,11 @@ class LoginRequest(BaseModel):
     tenant: str = Field(min_length=2, max_length=63)
     email: str = Field(min_length=3, max_length=254, pattern=r"^[^@\s]+@[^@\s]+$")
     password: str = Field(min_length=1, max_length=128)
+
+    @field_validator("tenant")
+    @classmethod
+    def _workspace_names_are_lower_case(cls, v: str) -> str:
+        return v.strip().lower()
 
 
 class TokenResponse(BaseModel):
