@@ -79,7 +79,7 @@ def test_missing_dependencies_and_question_are_penalised() -> None:
 
 
 def test_matching_requires_same_lane_and_similar_title() -> None:
-    result, case = plan_from_gold("tiffin_box")
+    result, case = plan_from_gold("demo_co")
     wrong_lane = result.plan.model_copy(deep=True)
     for item in wrong_lane.items:
         item.lane = "Product" if item.lane != "Product" else "Marketing"
@@ -172,11 +172,11 @@ def test_meeting_scoring_math() -> None:
     from evaluation.insight_suites import score_meeting
 
     gold = [
-        {"text": "Get sandbox keys from finance", "owner": "Arjun", "due_date": "2026-03-13"},
-        {"text": "Write the FAQ page", "owner": "Neha", "due_date": "2026-03-12"},
+        {"text": "Get sandbox keys from finance", "owner": "Manny", "due_date": "2026-03-13"},
+        {"text": "Write the FAQ page", "owner": "Tess", "due_date": "2026-03-12"},
     ]
     predicted: list[dict[str, Any]] = [
-        {"text": "Get the sandbox keys from finance", "owner": "arjun", "due_date": "2026-03-13"},
+        {"text": "Get the sandbox keys from finance", "owner": "manny", "due_date": "2026-03-13"},
         {"text": "Order lunch", "owner": None, "due_date": None},
     ]
     row = score_meeting(predicted, gold)

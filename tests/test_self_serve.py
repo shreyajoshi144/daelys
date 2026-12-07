@@ -38,7 +38,7 @@ def hosted(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(get_settings(), "daelys_mode", "hosted")
 
 
-async def test_options_reflect_the_server(client: httpx.AsyncClient, tiffin: SeededTenant) -> None:
+async def test_options_reflect_the_server(client: httpx.AsyncClient, acme: SeededTenant) -> None:
     options = (await client.get("/auth/options")).json()
     assert options["mode"] == "self_hosted"
     assert options["setup_needed"] is False  # workspaces already exist in this database
@@ -51,7 +51,7 @@ async def test_signup_is_closed_on_a_self_hosted_copy(client: httpx.AsyncClient,
 
 
 async def test_first_run_setup_closes_once_a_workspace_exists(
-    client: httpx.AsyncClient, tiffin: SeededTenant
+    client: httpx.AsyncClient, acme: SeededTenant
 ) -> None:
     resp = await client.post("/auth/setup", json=new_workspace(f"s{uuid.uuid4().hex[:8]}"))
     assert resp.status_code == 409

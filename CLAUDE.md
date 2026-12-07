@@ -51,7 +51,7 @@ api/  core/  connectors/  workers/  rules/  agents/  evaluation/  web/  migratio
 
 - `make up` — start postgres, redis, api, worker
 - `make migrate` — alembic upgrade head
-- `make seed` — load tenants + Tiffin Box scenario
+- `make seed` — load tenants + Demo Co scenario
 - `make test` — pytest (unit + integration against real Postgres)
 - `make bench` — run DaelysBench suites, write `evaluation/results/latest.md`
 - `make web` — print the web app URL (FastAPI serves `web/` directly; edit and reload, no build step)

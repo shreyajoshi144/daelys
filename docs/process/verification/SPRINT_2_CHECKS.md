@@ -2,7 +2,7 @@
 
 ## Plan accuracy
 
-1. **Ten-item spot check.** Generate a plan for the Tiffin Box brief. For 10 random items, open the highlighted
+1. **Ten-item spot check.** Generate a plan for the Demo Co brief. For 10 random items, open the highlighted
    source span. Does the brief text actually justify the item? Record x/10. Below 9/10 means the span validator
    is too loose.
 2. **Planted contradiction.** The launch-date conflict appears as an open question, not as a guessed date.

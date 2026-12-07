@@ -3,7 +3,7 @@ from agents.plan_validators import locate, validate
 from agents.prompt_store import escape_evidence, load_prompt
 
 BRIEF = """# Launch
-Checkout for subscription plans. Arjun owns this.
+Checkout for subscription plans. Manny owns this.
 Customers pick a delivery slot.
 Launch emails can't go out before checkout works.
 Target launch is Friday 20 March.
@@ -95,7 +95,7 @@ def test_self_dependency_duplicates_and_bad_estimates_dropped() -> None:
             item("i1", "Checkout", ["i1"]),
             item("i1", "delivery slot"),
             item("i3", "Launch emails", estimate_days=0),
-            item("i4", "Arjun", estimate_days=400),
+            item("i4", "Manny", estimate_days=400),
         ],
         open_questions=[LLMQuestion(text="Uncited?", source_quotes=["nowhere in the brief"])],
     )

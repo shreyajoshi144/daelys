@@ -76,7 +76,7 @@ function HeroPanel() {
       <div class="fc signal"><b>CI failed 3× near due date</b>pr #21 · due in 2 days</div>
       <span class="tag for-review t1">For review</span>
       <span class="tag approved t2">Approved</span>
-      <div class="fc note"><b>Arjun · lead</b><small>2h ago</small>“Finance confirmed the sandbox keys for Thursday.”</div>
+      <div class="fc note"><b>Manny · lead</b><small>2h ago</small>“Finance confirmed the sandbox keys for Thursday.”</div>
       <div class="fc file f1">.pr</div><div class="fc file f2">.txt</div>
     </div>
   </div>`;

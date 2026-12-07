@@ -17,13 +17,13 @@ from workers.projector import project_tenant
 
 WEEK1_END = datetime(2026, 3, 6, 23, 59, tzinfo=UTC)
 WEEK2_END = datetime(2026, 3, 13, 23, 59, tzinfo=UTC)
-CHECKOUT = "gh:tiffin-box/tiffin-box-app#12"
+CHECKOUT = "gh:democo-example/launch-app#12"
 
 
 async def replayed(tenant: SeededTenant) -> None:
     await set_policy(tenant.id, clock="event")
     for week in ("week1", "week2"):
-        await ReplayConnector("tiffin_box", week).replay(tenant.id)
+        await ReplayConnector("demo_co", week).replay(tenant.id)
     await project_tenant(tenant.id)
     await evaluate_tenant(tenant.id)
 
@@ -134,7 +134,7 @@ async def test_time_machine_as_of_is_computed_and_never_persisted(
 async def test_replay_into_copy_is_owner_only_and_copies_people(
     client: httpx.AsyncClient, fresh_tenant: SeededTenant
 ) -> None:
-    body = {"scenario": "tiffin_box", "timelines": ["week1"], "speed": 0}
+    body = {"scenario": "demo_co", "timelines": ["week1"], "speed": 0}
     lead = await auth_headers(client, fresh_tenant, Role.lead)
     assert (await client.post("/time-machine/replays", json=body, headers=lead)).status_code == 403
     owner = await auth_headers(client, fresh_tenant, Role.owner)
@@ -199,7 +199,7 @@ async def test_project_graph(
     await replayed(fresh_tenant)  # the scenario stamps its items with the project of the same name
     graph = (await client.get(f"/projects/{project['id']}/graph", headers=owner)).json()
     keys = {n["key"] for n in graph["nodes"]}
-    assert CHECKOUT in keys and "gh:tiffin-box/tiffin-box-app#21" in keys
+    assert CHECKOUT in keys and "gh:democo-example/launch-app#21" in keys
     assert {"closes"} == {e["kind"] for e in graph["edges"]}
     outsider = await auth_headers(client, decoy, Role.owner)
     assert (await client.get(f"/projects/{project['id']}/graph", headers=outsider)).status_code == 404

@@ -5,7 +5,7 @@ slipping and explains why with evidence.
 
 ## Goal
 
-Replaying week 2 of Tiffin Box flips launch health to At risk, and clicking "why" shows a short explanation where
+Replaying week 2 of Demo Co flips launch health to At risk, and clicking "why" shows a short explanation where
 every sentence links to the PR, CI run or event that caused it.
 
 ## Build

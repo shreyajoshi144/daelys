@@ -54,7 +54,7 @@ Same steps, with these values on the Render service:
 | `FREE_TIER_GEMINI_API_KEY` | your Gemini key | Offers the free tier. Create it without billing, so Google refuses rather than charges past its quota |
 | `FREE_TIER_DAILY_CALLS_TOTAL` | below your key's daily free quota | The hard ceiling across all workspaces |
 | `FREE_TIER_DAILY_CALLS_PER_WORKSPACE` | e.g. 40 | Keeps one workspace from using everyone's calls |
-| `SEED_DEMO_ON_START`, `SEED_USER_PASSWORD` | `true`, a demo password | Loads the Tiffin Box demo |
+| `SEED_DEMO_ON_START`, `SEED_USER_PASSWORD` | `true`, a demo password | Loads the Demo Co demo |
 | `DEMO_PUBLIC` | `true` | Visitors enter the demo in one click as its owner, with no password. Its team and AI settings can't be changed, and Reset puts the scenario back |
 
 Signup is limited to `SIGNUP_RATE_LIMIT_PER_HOUR` per address (default 5). Workspaces on the free tier see a

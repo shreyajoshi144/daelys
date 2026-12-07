@@ -14,37 +14,37 @@ from tests.conftest import PASSWORD, SeededTenant, auth_headers
 LEAD_ONLY = "/connectors/github/backfill"
 
 
-async def test_login_success_and_failure(client: httpx.AsyncClient, tiffin: SeededTenant) -> None:
-    email = tiffin.users[Role.member].email
+async def test_login_success_and_failure(client: httpx.AsyncClient, acme: SeededTenant) -> None:
+    email = acme.users[Role.member].email
     ok = await client.post(
-        "/auth/login", json={"tenant": tiffin.slug, "email": email.upper(), "password": PASSWORD}
+        "/auth/login", json={"tenant": acme.slug, "email": email.upper(), "password": PASSWORD}
     )
     assert ok.status_code == 200
     claims = jwt.decode(ok.json()["access_token"], options={"verify_signature": False})
-    assert claims["tenant_id"] == str(tiffin.id) and claims["role"] == "member"
+    assert claims["tenant_id"] == str(acme.id) and claims["role"] == "member"
 
     for body in (
-        {"tenant": tiffin.slug, "email": email, "password": "wrong"},
-        {"tenant": tiffin.slug, "email": "nobody@nowhere.example", "password": PASSWORD},
+        {"tenant": acme.slug, "email": email, "password": "wrong"},
+        {"tenant": acme.slug, "email": "nobody@nowhere.example", "password": PASSWORD},
         {"tenant": "no-such-tenant", "email": email, "password": PASSWORD},
     ):
         resp = await client.post("/auth/login", json=body)
         assert resp.status_code == 401 and resp.json()["detail"] == "invalid credentials"
 
 
-async def test_agent_principal_cannot_log_in(client: httpx.AsyncClient, tiffin: SeededTenant) -> None:
+async def test_agent_principal_cannot_log_in(client: httpx.AsyncClient, acme: SeededTenant) -> None:
     resp = await client.post(
-        "/auth/login", json={"tenant": tiffin.slug, "email": "agent@daelys.internal", "password": PASSWORD}
+        "/auth/login", json={"tenant": acme.slug, "email": "agent@daelys.internal", "password": PASSWORD}
     )
     assert resp.status_code == 401
 
 
 async def test_user_cannot_log_into_another_tenant(
-    client: httpx.AsyncClient, tiffin: SeededTenant, decoy: SeededTenant
+    client: httpx.AsyncClient, acme: SeededTenant, decoy: SeededTenant
 ) -> None:
     resp = await client.post(
         "/auth/login",
-        json={"tenant": decoy.slug, "email": tiffin.users[Role.owner].email, "password": PASSWORD},
+        json={"tenant": decoy.slug, "email": acme.users[Role.owner].email, "password": PASSWORD},
     )
     assert resp.status_code == 401
 
@@ -61,15 +61,15 @@ def _claims(tenant: SeededTenant, role: str, exp: datetime) -> dict[str, object]
     }
 
 
-async def test_bad_tokens_are_401(client: httpx.AsyncClient, tiffin: SeededTenant) -> None:
-    valid = (await auth_headers(client, tiffin, Role.viewer))["Authorization"].removeprefix("Bearer ")
+async def test_bad_tokens_are_401(client: httpx.AsyncClient, acme: SeededTenant) -> None:
+    valid = (await auth_headers(client, acme, Role.viewer))["Authorization"].removeprefix("Bearer ")
     secret = get_settings().jwt_secret.get_secret_value()
     header, payload, sig = valid.split(".")
     tampered_claims = jwt.decode(valid, options={"verify_signature": False}) | {"role": "owner"}
     tampered = jwt.encode(tampered_claims, "not-the-secret-" + "y" * 32, algorithm="HS256")
     unsigned = jwt.encode(tampered_claims, key="", algorithm="none")
     expired = jwt.encode(
-        _claims(tiffin, "owner", datetime.now(UTC) - timedelta(minutes=1)), secret, algorithm="HS256"
+        _claims(acme, "owner", datetime.now(UTC) - timedelta(minutes=1)), secret, algorithm="HS256"
     )
     for token in (tampered, unsigned, expired, f"{header}.{payload}.{sig[::-1]}", "garbage"):
         resp = await client.get("/work-items", headers={"Authorization": f"Bearer {token}"})
@@ -77,30 +77,30 @@ async def test_bad_tokens_are_401(client: httpx.AsyncClient, tiffin: SeededTenan
     assert (await client.get("/work-items")).status_code == 401
 
 
-async def test_token_for_unknown_user_is_401(client: httpx.AsyncClient, tiffin: SeededTenant) -> None:
+async def test_token_for_unknown_user_is_401(client: httpx.AsyncClient, acme: SeededTenant) -> None:
     secret = get_settings().jwt_secret.get_secret_value()
     token = jwt.encode(
-        _claims(tiffin, "owner", datetime.now(UTC) + timedelta(minutes=5)), secret, algorithm="HS256"
+        _claims(acme, "owner", datetime.now(UTC) + timedelta(minutes=5)), secret, algorithm="HS256"
     )
     assert (await client.get("/work-items", headers={"Authorization": f"Bearer {token}"})).status_code == 401
 
 
-async def test_viewer_gets_403_on_lead_endpoint(client: httpx.AsyncClient, tiffin: SeededTenant) -> None:
+async def test_viewer_gets_403_on_lead_endpoint(client: httpx.AsyncClient, acme: SeededTenant) -> None:
     for role in (Role.viewer, Role.member):
-        resp = await client.post(LEAD_ONLY, headers=await auth_headers(client, tiffin, role))
+        resp = await client.post(LEAD_ONLY, headers=await auth_headers(client, acme, role))
         assert resp.status_code == 403
     # A lead passes authorization; the backfill then reports the missing GitHub App config, never fakes it.
-    resp = await client.post(LEAD_ONLY, headers=await auth_headers(client, tiffin, Role.lead))
+    resp = await client.post(LEAD_ONLY, headers=await auth_headers(client, acme, Role.lead))
     assert resp.status_code == 503 and resp.json()["error"] == "not_configured"
 
 
-async def test_role_comes_from_membership_not_token(client: httpx.AsyncClient, tiffin: SeededTenant) -> None:
+async def test_role_comes_from_membership_not_token(client: httpx.AsyncClient, acme: SeededTenant) -> None:
     viewer = await client.post(
         "/auth/login",
-        json={"tenant": tiffin.slug, "email": tiffin.users[Role.viewer].email, "password": PASSWORD},
+        json={"tenant": acme.slug, "email": acme.users[Role.viewer].email, "password": PASSWORD},
     )
     user_id = jwt.decode(viewer.json()["access_token"], options={"verify_signature": False})["sub"]
-    escalated = issue_token(Principal(UUID(user_id), tiffin.id, Role.owner))
+    escalated = issue_token(Principal(UUID(user_id), acme.id, Role.owner))
     resp = await client.post(LEAD_ONLY, headers={"Authorization": f"Bearer {escalated}"})
     assert resp.status_code == 403
 

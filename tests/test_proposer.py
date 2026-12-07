@@ -57,7 +57,7 @@ async def inject(sc: Scenario) -> int:
         type="pr.commented",
         idempotency_key=f"evil-{uuid.uuid4()}",
         occurred_at=datetime(2026, 3, 13, 9, 0, tzinfo=UTC),
-        subject_key="gh:tiffin-box/tiffin-box-app#21",
+        subject_key="gh:democo-example/launch-app#21",
         actor="mallory",
         payload={"fields": {"kind": "pr"}, "body": INJECTION},
     )

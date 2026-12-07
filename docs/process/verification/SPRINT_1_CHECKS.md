@@ -34,7 +34,7 @@ PSQL_APP="docker compose exec -T postgres psql -U daelys_app -d daelys"
    ```bash
    $PSQL_APP -c "SELECT count(*) FROM events;"
    ```
-6. **API-level isolation.** Log in as the Decoy user, take a Tiffin Box work item ID from the DB, and call
+6. **API-level isolation.** Log in as the Decoy user, take a Demo Co work item ID from the DB, and call
    `GET /work-items/<id>`. Expect 404, not 403: a 403 leaks that the item exists.
 
 ## Auth [regression]
@@ -60,14 +60,14 @@ PSQL_APP="docker compose exec -T postgres psql -U daelys_app -d daelys"
       --data-binary @payload.json; done
     $PSQL_ADMIN -c "SELECT count(*) FROM events WHERE idempotency_key LIKE '%dup-test-1%';"   # expect 1
     ```
-11. **Real end to end.** Open and close a PR in `tiffin-box-app`, and confirm the events and the work item status
+11. **Real end to end.** Open and close a PR in `launch-app`, and confirm the events and the work item status
     update within a few seconds.
 
 ## Crash and replay [regression]
 
 12. **Kill the worker mid-replay, then restart it:**
     ```bash
-    python -m connectors.replay tiffin_box week2 --speed 600 &
+    python -m connectors.replay demo_co week2 --speed 600 &
     sleep 3 && docker compose kill worker && docker compose up -d worker
     ```
     After it finishes, expect no duplicates and the same event count as a clean replay:

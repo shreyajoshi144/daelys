@@ -1,20 +1,20 @@
 <!-- DRAFT — placeholder written by Claude Code. Shreya: rewrite in your own words. -->
 
-# Tiffin Box subscriptions — launch brief (v0.3, messy)
+# Demo Co subscriptions — launch brief (v0.3, messy)
 
-ok so the big thing this quarter: weekly tiffin **subscriptions** instead of one-off orders. Meera wants this live
+ok so the big thing this quarter: weekly meal **subscriptions** instead of one-off orders. Jerry wants this live
 before the Holi promo. Target launch is **Friday 20 March** — that's the date we told the Pune kitchen partners.
 
 ## What we need (roughly)
 
 - Checkout for subscription plans (veg / non-veg / jain, 5-day or 6-day). Payments via Razorpay — finance still
-  has to give us sandbox keys?? Arjun owns this.
-- Customers pick a delivery slot (lunch 12–1 / 1–2). Kavya.
-- Push notifications when the dabba is out for delivery. Vikram, needs the APNs cert from someone.
+  has to give us sandbox keys?? Manny owns this.
+- Customers pick a delivery slot (lunch 12–1 / 1–2). Leo.
+- Push notifications when the dabba is out for delivery. Max, needs the APNs cert from someone.
 - Kitchen admins upload the weekly menu as a CSV, nobody wants to type 40 dishes.
-- Pricing page + copy (Priya). Final price points need founder sign-off.
+- Pricing page + copy (Rach). Final price points need founder sign-off.
 - Launch emails: teaser, launch day, "your first box" — can't send before checkout actually works.
-- Onboarding survey so we learn dietary prefs (Rohan / Ananya).
+- Onboarding survey so we learn dietary prefs (Josh / Nina).
 - Referral rules: give ₹200, get ₹200? or a free box? TBD.
 - An FAQ page, someone please own this.
 

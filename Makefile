@@ -35,7 +35,7 @@ cov:
 	$(RUN) pytest -q --cov --cov-report=term-missing
 
 replay:
-	$(RUN) python -m connectors.replay $(or $(SCENARIO),tiffin_box) $(or $(WEEK),week2) --speed $(or $(SPEED),60)
+	$(RUN) python -m connectors.replay $(or $(SCENARIO),demo_co) $(or $(WEEK),week2) --speed $(or $(SPEED),60)
 
 lint:
 	ruff check .

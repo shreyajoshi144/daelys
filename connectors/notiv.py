@@ -111,7 +111,7 @@ def _seconds(ts: str | None) -> float | None:
 
 
 def parse_transcript(raw: str) -> list[Line]:
-    """`[00:12] Arjun: we're blocked on keys` -> Line(speaker="Arjun"). Unlabelled lines keep speaker None."""
+    """`[00:12] Manny: we're blocked on keys` -> Line(speaker="Manny"). Unlabelled lines keep speaker None."""
     lines: list[Line] = []
     for chunk in raw.splitlines():
         if not chunk.strip():
@@ -134,5 +134,5 @@ def parse_transcript(raw: str) -> list[Line]:
 
 
 def render(lines: list[Line]) -> str:
-    """Numbered transcript as stored and as the model sees it: `[L12] Arjun: ...`."""
+    """Numbered transcript as stored and as the model sees it: `[L12] Manny: ...`."""
     return "\n".join(f"[L{line.n}] {line.speaker or 'Unknown'}: {line.text}" for line in lines)

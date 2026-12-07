@@ -22,7 +22,7 @@ from core.security import Principal, Role, issue_token
 router = APIRouter(tags=["workspace"])
 log = logging.getLogger(__name__)
 
-DEMO_SLUG = "tiffin-box"
+DEMO_SLUG = "demo-co"
 Slug = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9-]{1,62}$")]
 Email = Annotated[str, Field(min_length=3, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")]
 Password = Annotated[str, Field(min_length=10, max_length=128)]

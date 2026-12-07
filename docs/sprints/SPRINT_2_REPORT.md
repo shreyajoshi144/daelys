@@ -39,7 +39,7 @@ pip-audit on the new `requirements.lock`: No known vulnerabilities found.
 Invariant greps: only `tests/conftest.py` `DROP/CREATE DATABASE` (identifier from `DATABASE_URL`, as in Sprint 1).
 
 UI, checked by hand in the browser against the local API and DB (host uvicorn, port 8029):
-- signed in through the cookie session; projects list; project page with lanes and the seeded Tiffin brief
+- signed in through the cookie session; projects list; project page with lanes and the seeded Demo Co brief
 - "Generate plan" shows `This needs server configuration first: ANTHROPIC_API_KEY is not set`
 - plan review on a **hand-written fixture draft** (not model output; saved through the real validator by a
   scratch script): hovering an item highlighted its brief line; hovering the open question highlighted both
@@ -48,14 +48,14 @@ UI, checked by hand in the browser against the local API and DB (host uvicorn, p
 - console: only the expected 401 (before login) and 503 (no key); no script or CSP errors
 
 **`make bench SUITE=plan`: not run with a model.** No `ANTHROPIC_API_KEY` on this machine; the runner exits 2 before
-any call (tested). There are no bench numbers and no Tiffin plan from a real model yet.
+any call (tested). There are no bench numbers and no Demo Co plan from a real model yet.
 
 ## Acceptance status
 | Criterion | Status |
 | --- | --- |
 | `make test` green incl. validator tests | ✅ 88 passed (host) |
 | bench on 3 briefs, two configs, results table | ⚠️ harness, metrics and table writer built and tested; real run needs a key |
-| Tiffin contradiction appears as open question | ⚠️ needs a key; the fixture shows the UI path, not model behaviour |
+| Demo Co contradiction appears as open question | ⚠️ needs a key; the fixture shows the UI path, not model behaviour |
 | Accepting a plan creates events and rebuilds work_items | ✅ tested, including drop-projection-and-replay equality |
 | Frontend plan review end to end vs local API | ✅ except the model call itself (fixture draft) |
 
@@ -74,7 +74,7 @@ citations, validation + single repair, accept writes events only, optional embed
 anthropic, pypdf; vendored react, react-dom, htm (MIT).
 
 ## Needs Shreya
-1. Put `ANTHROPIC_API_KEY` in `.env`, then run `make bench SUITE=plan` and generate a plan for the Tiffin brief;
+1. Put `ANTHROPIC_API_KEY` in `.env`, then run `make bench SUITE=plan` and generate a plan for the Demo Co brief;
    check the date contradiction shows up as an open question.
 2. Optional: `VOYAGE_API_KEY` for chunk embeddings.
 3. Write the remaining 12 briefs with gold plans (`evaluation/datasets/plan/`); review the 3 DRAFT ones.

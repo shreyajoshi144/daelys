@@ -24,7 +24,7 @@
 - **Frontend** (plain-JS React): launch/project health cards, risk badges, "why" panel with evidence links and
   citation links, SVG dependency graph, event detail page, time-machine form, live refresh via SSE.
 - **Risk suite** (`evaluation/risk_suite.py`, `make bench SUITE=risk`): labelled timelines ("item X at risk from
-  day N because of event types Y"), evaluated at the end of every scenario day. 3 DRAFT templates: Tiffin Box
+  day N because of event types Y"), evaluated at the end of every scenario day. 3 DRAFT templates: Demo Co
   (weeks 1–2), `risk_diamond`, `risk_quiet_pr`.
 - Fixes found on the way: the replay cursor now stores a timeline digest (an edited timeline used to make a resumed
   replay skip inserted events); the Docker build uses a pip cache mount + longer timeouts (PyPI kept timing out
@@ -46,7 +46,7 @@ Invariant greps: no LLM in `rules/`; no writes in `agents/`; only the known `tes
 | case          | precision | recall | lead_time_days | detection_delay_days | evidence_cites_cause | explanation_cites_cause |
 | risk_diamond  | 1.00 | 1.00 | 1.75 | 0.00 | 0.75 | n/a |
 | risk_quiet_pr | 1.00 | 1.00 | 1.75 | 0.00 | 1.00 | n/a |
-| tiffin_box    | 1.00 | 1.00 | 4.42 | 0.00 | 1.00 | n/a |
+| demo_co    | 1.00 | 1.00 | 4.42 | 0.00 | 1.00 | n/a |
 | all           | 1.00 | 1.00 | 2.64 | 0.00 | 0.92 | n/a |
 ```
 **Read these with care.** I wrote both the rules and these three labelled timelines, so perfect scores only show the
@@ -61,7 +61,7 @@ results needs to be visible:
 signal evidence. `explanation_cites_cause` needs `ANTHROPIC_API_KEY`.
 
 Live UI check (containerized stack, port 8019): owner started a time-machine replay of weeks 1–2 at 600× into
-`tiffin-box-replay-3e9a6d`; on the project page, with no reload (an in-page marker survived), health went
+`demo-co-replay-3e9a6d`; on the project page, with no reload (an in-page marker survived), health went
 **On track → At risk**, the checkout item got its badge, and the why panel updated from 84 to 94/100 as the stale-PR
 signal appeared. Evidence and event-detail links worked; "Explain" showed `ANTHROPIC_API_KEY is not set`; graph drew
 8 nodes / 4 edges with 2 at-risk nodes. Console: only that expected 503.
@@ -81,7 +81,7 @@ signal appeared. Evidence and event-detail links worked; "Explain" showed `ANTHR
 - GitHub items only belong to a project via scenario replay; live GitHub repos aren't mapped to projects yet.
 - Policies have no API/UI (defaults or seed only).
 - `core/sandbox.py` project/brief copy path and the `replay_scenario` worker job are verified live, not by unit tests.
-- This dev database has leftover data from earlier manual checks (e.g. week 2 replayed into `tiffin-box` during the
+- This dev database has leftover data from earlier manual checks (e.g. week 2 replayed into `demo-co` during the
   Sprint 1 crash test), so its launch health reads At risk; a fresh `make seed` workspace starts On track.
 
 ## Decisions

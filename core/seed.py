@@ -1,4 +1,4 @@
-"""Seed demo tenants and replay the Tiffin Box baseline (week 1). Idempotent; runs as the app role.
+"""Seed demo tenants and replay the Demo Co baseline (week 1). Idempotent; runs as the app role.
 
 python -m core.seed                      # tenants, users, week 1 replay + projection
 python -m core.seed tenant <slug> <name> # an extra empty tenant (e.g. for out-of-order checks)
@@ -37,16 +37,16 @@ class SeedUser:
     github_login: str | None = None
 
 
-TIFFIN_USERS = [
-    SeedUser("Meera Iyer", "meera@tiffinbox.example", Role.owner, "Product"),
-    SeedUser("Rohan Kapoor", "rohan@tiffinbox.example", Role.lead, "Product"),
-    SeedUser("Ananya Rao", "ananya@tiffinbox.example", Role.member, "Product"),
-    SeedUser("Arjun Mehta", "arjun@tiffinbox.example", Role.lead, "Engineering", "arjun-mehta-dev"),
-    SeedUser("Kavya Nair", "kavya@tiffinbox.example", Role.member, "Engineering", "kavya-codes"),
-    SeedUser("Vikram Singh", "vikram@tiffinbox.example", Role.member, "Engineering", "vik-builds"),
-    SeedUser("Priya Sharma", "priya@tiffinbox.example", Role.lead, "Marketing"),
-    SeedUser("Neha Gupta", "neha@tiffinbox.example", Role.member, "Marketing"),
-    SeedUser("Sameer Khan", "sameer@tiffinbox.example", Role.viewer, "Marketing"),
+DEMO_USERS = [
+    SeedUser("Jerry Lane", "jerry@democo.example", Role.owner, "Product"),
+    SeedUser("Josh Reed", "josh@democo.example", Role.lead, "Product"),
+    SeedUser("Nina Bell", "nina@democo.example", Role.member, "Product"),
+    SeedUser("Manny Cruz", "manny@democo.example", Role.lead, "Engineering", "manny-cruz-dev"),
+    SeedUser("Leo Grant", "leo@democo.example", Role.member, "Engineering", "leo-codes"),
+    SeedUser("Max Hale", "max@democo.example", Role.member, "Engineering", "max-builds"),
+    SeedUser("Rach Moore", "rach@democo.example", Role.lead, "Marketing"),
+    SeedUser("Tess Ward", "tess@democo.example", Role.member, "Marketing"),
+    SeedUser("Ben Ross", "ben@democo.example", Role.viewer, "Marketing"),
 ]
 DECOY_USERS = [SeedUser("Dana Decoy", "dana@decoy.example", Role.owner, None)]
 AGENT = SeedUser("Daelys Agent", "agent@daelys.internal", Role.agent, None)
@@ -167,22 +167,22 @@ async def seed_all() -> None:
         raise SystemExit("SEED_USER_PASSWORD must be set (8+ chars) in .env")
     password = settings.seed_user_password.get_secret_value()
 
-    tiffin = await ensure_tenant("tiffin-box", "Tiffin Box")
+    demo = await ensure_tenant("demo-co", "Demo Co")
     decoy = await ensure_tenant("decoy-co", "Decoy Co")
-    await seed_users(tiffin, TIFFIN_USERS, password)
+    await seed_users(demo, DEMO_USERS, password)
     await seed_users(decoy, DECOY_USERS, password)
     if settings.seed_github_installation_id:
-        await link_github(tiffin, settings.seed_github_installation_id)
+        await link_github(demo, settings.seed_github_installation_id)
 
-    await seed_project(tiffin, "Subscriptions launch", SCENARIOS_DIR / "tiffin_box" / "brief.md")
-    result = await ReplayConnector("tiffin_box", "week1").replay(tiffin)
-    await set_policy(tiffin, clock="event")
-    async with tenant_tx(tiffin) as s:  # the public demo can be reset by its owner
+    await seed_project(demo, "Subscriptions launch", SCENARIOS_DIR / "demo_co" / "brief.md")
+    result = await ReplayConnector("demo_co", "week1").replay(demo)
+    await set_policy(demo, clock="event")
+    async with tenant_tx(demo) as s:  # the public demo can be reset by its owner
         await s.execute(
             text("UPDATE tenants SET is_demo = true")
         )  # replayed scenario: risk runs on the scenario's own clock
-    projected = await project_tenant(tiffin)
-    await evaluate_tenant(tiffin)
+    projected = await project_tenant(demo)
+    await evaluate_tenant(demo)
     log.info("seed.done", extra={"replay": result.__dict__, "projected": projected})
 
 

@@ -22,11 +22,11 @@ from tests.actions_helpers import CHECKOUT, build_scenario, propose
 from tests.conftest import auth_headers
 from workers.execute import execute, undo
 
-STANDUP = """[00:01] Meera: Quick standup for the subscriptions launch.
-[00:15] Arjun: Checkout PR is still red, Razorpay sandbox keys abhi tak nahi aaye.
-[00:40] Meera: Arjun, please chase finance for the keys by Friday.
-[01:02] Priya: Main FAQ page likh dungi, launch FAQ by Thursday.
-[01:20] Meera: Decided: hum launch 27 March ko hi karenge.
+STANDUP = """[00:01] Jerry: Quick standup for the subscriptions launch.
+[00:15] Manny: Checkout PR is still red, Razorpay sandbox keys abhi tak nahi aaye.
+[00:40] Jerry: Manny, please chase finance for the keys by Friday.
+[01:02] Rach: Main FAQ page likh dungi, launch FAQ by Thursday.
+[01:20] Jerry: Decided: hum launch 27 March ko hi karenge.
 """
 MEETING_DAY = datetime(2026, 3, 11, 10, 0, tzinfo=UTC)
 
@@ -56,10 +56,10 @@ def llm(model: Scripted) -> LLM:
 
 def test_parse_labelled_transcript() -> None:
     lines = parse_transcript(STANDUP + "\nunlabelled line\nhttps://example.com: not a speaker\n")
-    assert [(line.n, line.speaker) for line in lines[:2]] == [(1, "Meera"), (2, "Arjun")]
+    assert [(line.n, line.speaker) for line in lines[:2]] == [(1, "Jerry"), (2, "Manny")]
     assert lines[1].start == 15.0 and lines[1].text.startswith("Checkout PR")
     assert lines[5].speaker is None and lines[6].speaker is None
-    assert render(lines[:1]) == "[L1] Meera: Quick standup for the subscriptions launch."
+    assert render(lines[:1]) == "[L1] Jerry: Quick standup for the subscriptions launch."
 
 
 def test_extraction_validation_drops_uncited_and_clears_bad_owner_and_date() -> None:
@@ -73,7 +73,7 @@ def test_extraction_validation_drops_uncited_and_clears_bad_owner_and_date() -> 
             "action_items": [
                 {
                     "text": "Chase finance for keys",
-                    "owner_speaker": "Arjun",
+                    "owner_speaker": "Manny",
                     "due_date": "2026-03-13",
                     "lines": [3],
                 },
@@ -117,13 +117,13 @@ async def test_extract_matches_known_items_and_proposes_unknown(
             "action_items": [
                 {
                     "text": "Finish subscription checkout plans and Razorpay",
-                    "owner_speaker": "Arjun",
+                    "owner_speaker": "Manny",
                     "due_date": "2026-03-13",
                     "lines": [3],
                 },
                 {
                     "text": "Write release notes for subscriptions",
-                    "owner_speaker": "Priya",
+                    "owner_speaker": "Rach",
                     "due_date": None,
                     "lines": [4],
                 },
@@ -152,7 +152,7 @@ async def test_extract_matches_known_items_and_proposes_unknown(
             )
         ).one()
         proposal = (await s.execute(text("SELECT * FROM proposals WHERE action_type = 'create_item'"))).one()
-    assert blocker.subject_key == CHECKOUT and blocker.payload["quotes"][0].startswith("Arjun:")
+    assert blocker.subject_key == CHECKOUT and blocker.payload["quotes"][0].startswith("Manny:")
     assert (
         proposal.status == "pending" and proposal.work_item_id is None and proposal.meeting_id == meeting_id
     )
@@ -224,7 +224,7 @@ async def test_real_notiv_transcription(tmp_path: Path) -> None:
     say = shutil.which("say")
     assert say is not None
     proc = await asyncio.create_subprocess_exec(
-        say, "-o", str(audio), "Checkout is blocked on the sandbox keys. Arjun will chase finance."
+        say, "-o", str(audio), "Checkout is blocked on the sandbox keys. Manny will chase finance."
     )
     assert await proc.wait() == 0
     lines = await transcribe_audio(audio.read_bytes(), ".aiff", "en")
@@ -236,7 +236,7 @@ async def test_unmatched_owner_free_proposal_needs_owner_or_project_lead(
     client: httpx.AsyncClient, database: None
 ) -> None:
     sc = await build_scenario(project_lead=False)
-    lines = [Line(1, "Meera", "Someone should write release notes")]
+    lines = [Line(1, "Jerry", "Someone should write release notes")]
     meeting_id = await create_meeting(
         sc.tenant.id,
         title="Sync",

@@ -92,7 +92,7 @@ function SignIn({ workspace, onSignedIn, show, options }) {
         : html`<button class="link" onClick=${() => show("access")}>Need access?</button>`}
     </div>
     ${demo && html`<p class="hint">The demo login comes from whoever runs this server (the demo owner is
-      meera@tiffinbox.example).</p>`}
+      jerry@democo.example).</p>`}
   </section>`;
 }
 

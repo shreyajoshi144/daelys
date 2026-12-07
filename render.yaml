@@ -30,7 +30,7 @@ services:
         value: "true"
       - key: MIGRATE_ON_START
         value: "true"
-      - key: SEED_DEMO_ON_START      # "true" loads the Tiffin Box demo (then also set SEED_USER_PASSWORD)
+      - key: SEED_DEMO_ON_START      # "true" loads the Demo Co demo (then also set SEED_USER_PASSWORD)
         value: "false"
       - key: SEED_USER_PASSWORD
         sync: false

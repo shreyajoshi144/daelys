@@ -35,7 +35,7 @@ the brief line it came from, and open questions for anything contradictory. The 
 
 - `make test` green, including unit tests for validators (cycle, bad span, unknown dep).
 - `make bench SUITE=plan` runs on the 3 example briefs with two configs and writes a results table.
-- On the Tiffin Box brief, the date contradiction appears as an open question (show output).
+- On the Demo Co brief, the date contradiction appears as an open question (show output).
 - Accepting a plan creates events, and `work_items` are rebuilt from them (test).
 - Frontend: plan review works end to end against the local API.
 

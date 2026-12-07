@@ -71,7 +71,7 @@ class FakeGitHub:
     def handler(self, request: httpx.Request) -> httpx.Response:
         if request.url.path.endswith("/access_tokens"):
             return httpx.Response(201, json={"token": "t"})
-        if request.url.path == "/repos/tiffin-box/tiffin-box-app/issues/21/comments":
+        if request.url.path == "/repos/democo-example/launch-app/issues/21/comments":
             if request.method == "POST":
                 self.posts += 1
                 body = json.loads(request.content)["body"]
@@ -100,7 +100,7 @@ async def test_comment_on_pr_posts_exact_previewed_text_once(
         sc, "comment_on_pr", {"body": "Payment webhook tests are still failing; is there an ETA?"}
     )
     preview = (await client.get(f"/proposals/{pid}", headers=lead)).json()["preview"]
-    assert preview["pull_request"] == "gh:tiffin-box/tiffin-box-app#21"
+    assert preview["pull_request"] == "gh:democo-example/launch-app#21"
     await approve_as(client, lead, pid)
     assert (await executor.execute(sc.tenant.id, pid)).status == "executed"
     assert fake.posts == 1 and fake.comments[0]["body"] == preview["text"]  # byte for byte

@@ -28,7 +28,7 @@ AI tools promise to do this for them, but they fail in two ways that make them u
 | **Team lead** | Fix problems without chasing people | Proposed fixes (reassign, move a date, split, notify, comment on a PR) to approve in one click, with undo |
 | **Engineer** | Not be micromanaged by a bot | Nothing about their work changes unless a person approves it, and every change is in an audit log |
 
-The demo scenario, **Tiffin Box**, is a small team launching meal subscriptions with Razorpay checkout. Over two
+The demo scenario, **Demo Co**, is a small team launching meal subscriptions with Razorpay checkout. Over two
 replayed weeks the checkout PR fails CI near its due date, and a blocker is raised in standup. Daelys flags the
 checkout as at risk, carries the slip down to the tasks that depend on it, and proposes a fix.
 

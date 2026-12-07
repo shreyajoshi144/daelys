@@ -1,6 +1,6 @@
 """Replay connector: feeds a scenario timeline into the event log on a simulated clock.
 
-    python -m connectors.replay tiffin_box week2 --speed 60
+    python -m connectors.replay demo_co week2 --speed 60
 
 Each event is appended in its own transaction together with the cursor, so a killed replay resumes where it
 stopped, and idempotency keys make a re-run a no-op.

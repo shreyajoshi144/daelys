@@ -1,4 +1,4 @@
-"""Shared setup for proposal and executor tests: a replayed Tiffin Box tenant, a project and its lead."""
+"""Shared setup for proposal and executor tests: a replayed Demo Co tenant, a project and its lead."""
 
 import os
 from dataclasses import dataclass
@@ -20,7 +20,7 @@ from rules.engine import evaluate_tenant
 from tests.conftest import SeededTenant, make_tenant
 from workers.projector import project_tenant
 
-CHECKOUT = "gh:tiffin-box/tiffin-box-app#12"
+CHECKOUT = "gh:democo-example/launch-app#12"
 
 
 @dataclass(frozen=True)
@@ -48,7 +48,7 @@ async def build_scenario(*, project_lead: bool = True) -> Scenario:
             )
     await set_policy(tenant.id, clock="event")
     for week in ("week1", "week2"):
-        await ReplayConnector("tiffin_box", week).replay(tenant.id)
+        await ReplayConnector("demo_co", week).replay(tenant.id)
     await project_tenant(tenant.id)
     await evaluate_tenant(tenant.id)
     async with tenant_tx(tenant.id) as s:

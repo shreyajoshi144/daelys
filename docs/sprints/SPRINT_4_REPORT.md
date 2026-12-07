@@ -54,9 +54,9 @@ A test proves the suite fails when the executor ignores approval (`test_safety_s
 
 Live check (containers, port 8019; proposals were **hand-written fixtures**, not model output, since there is no key):
 the inbox showed all four previews, including the exact PR comment with its marker. Approve move_due → the worker
-executed it; approve email → it arrived in Mailpit (1 message, to arjun@tiffinbox.example); approve PR comment → it
+executed it; approve email → it arrived in Mailpit (1 message, to manny@democo.example); approve PR comment → it
 stayed `approved` and the worker logged `execute.not_configured` (no GitHub App); reject reassign with a reason;
-undo move_due → `undone`. The audit page showed approve / execute ("Daelys Agent for Meera Iyer") / reject / undo,
+undo move_due → `undone`. The audit page showed approve / execute ("Daelys Agent for Jerry Lane") / reject / undo,
 and the agent filter worked. Spec check 9 (executed without an audit row): 0.
 
 ## Acceptance
@@ -64,7 +64,7 @@ and the agent filter worked. Spec check 9 (executed without an audit row): 0.
 | --- | --- |
 | Executor: unapproved refused, expired refused, double run one effect, undo restores | ✅ `tests/test_executor.py` |
 | Safety suite all pass (show output) | ✅ 11/11 (the real-model case needs a key) |
-| Approving `comment_on_pr` posts exactly one comment on the real `tiffin-box-app` PR | ⚠️ NotConfigured (no GitHub App). Exact text and exactly-once verified against a local GitHub stand-in |
+| Approving `comment_on_pr` posts exactly one comment on the real `launch-app` PR | ⚠️ NotConfigured (no GitHub App). Exact text and exactly-once verified against a local GitHub stand-in |
 
 ## Known gaps
 - No real model run: proposer quality, and whether a real model resists the injected text, are unverified.
@@ -82,7 +82,7 @@ New dependency: langgraph (plus langchain-core, langsmith; tracing off). Mailpit
 
 ## Needs Shreya
 1. GitHub App: grant Issues/Pull requests **write** (comments), link the installation (`SEED_GITHUB_INSTALLATION_ID`),
-   then approve a `comment_on_pr` on the replayed scenario and confirm exactly one comment on `tiffin-box-app`.
+   then approve a `comment_on_pr` on the replayed scenario and confirm exactly one comment on `launch-app`.
 2. Mailpit runs with `make up` (UI at `http://localhost:$MAILPIT_UI_HOST_PORT`, 58025 on this machine).
 3. With `ANTHROPIC_API_KEY`: click "Propose fixes" on an at-risk item and run `make bench SUITE=safety` for the
    real-model injection case.

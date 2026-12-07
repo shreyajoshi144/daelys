@@ -14,7 +14,7 @@ from core.db import tenant_tx
 from tests.conftest import INSTALLATION_ID, SeededTenant
 from workers.projector import project_tenant
 
-REPO = "tiffin-box/tiffin-box-app"
+REPO = "democo-example/launch-app"
 SECRET = "test-webhook-secret"
 
 
@@ -36,7 +36,7 @@ def pr_payload(
         "action": action,
         "installation": {"id": int(INSTALLATION_ID)},
         "repository": {"full_name": REPO},
-        "sender": {"login": "arjun-mehta-dev"},
+        "sender": {"login": "manny-cruz-dev"},
         "pull_request": {
             "number": number,
             "title": f"PR {number}",
@@ -45,7 +45,7 @@ def pr_payload(
             "draft": draft,
             "body": body,
             "html_url": f"https://github.com/{REPO}/pull/{number}",
-            "user": {"login": "arjun-mehta-dev"},
+            "user": {"login": "manny-cruz-dev"},
             "updated_at": updated_at,
         },
     }
@@ -108,7 +108,7 @@ async def _item(tenant: SeededTenant, number: int) -> dict[str, Any]:
         return dict(row)
 
 
-async def test_valid_signature_accepted(client: httpx.AsyncClient, tiffin: SeededTenant) -> None:
+async def test_valid_signature_accepted(client: httpx.AsyncClient, acme: SeededTenant) -> None:
     delivery = str(uuid.uuid4())
     resp = await deliver(client, "pull_request", pr_payload(101, "opened", "2026-03-10T10:00:00Z"), delivery)
     assert resp.status_code == 202 and resp.json() == {
@@ -117,12 +117,12 @@ async def test_valid_signature_accepted(client: httpx.AsyncClient, tiffin: Seede
         "duplicates": 0,
         "reason": None,
     }
-    assert await _event_count(tiffin, delivery) == 1
+    assert await _event_count(acme, delivery) == 1
 
 
 @pytest.mark.parametrize("signature", ["sha256=deadbeef", "", "sha1=abc", None])
 async def test_bad_or_missing_signature_401(
-    client: httpx.AsyncClient, tiffin: SeededTenant, signature: str | None
+    client: httpx.AsyncClient, acme: SeededTenant, signature: str | None
 ) -> None:
     payload = pr_payload(102, "opened", "2026-03-10T10:00:00Z")
     body = json.dumps(payload).encode()
@@ -131,10 +131,10 @@ async def test_bad_or_missing_signature_401(
         headers["X-Hub-Signature-256"] = signature
     resp = await client.post("/webhooks/github", content=body, headers=headers)
     assert resp.status_code == 401
-    assert await _event_count(tiffin, headers["X-GitHub-Delivery"]) == 0
+    assert await _event_count(acme, headers["X-GitHub-Delivery"]) == 0
 
 
-async def test_signature_with_wrong_secret_401(client: httpx.AsyncClient, tiffin: SeededTenant) -> None:
+async def test_signature_with_wrong_secret_401(client: httpx.AsyncClient, acme: SeededTenant) -> None:
     payload = pr_payload(103, "opened", "2026-03-10T10:00:00Z")
     resp = await deliver(
         client, "pull_request", payload, signature=sign(json.dumps(payload).encode(), "other")
@@ -142,18 +142,18 @@ async def test_signature_with_wrong_secret_401(client: httpx.AsyncClient, tiffin
     assert resp.status_code == 401
 
 
-async def test_same_delivery_twice_creates_one_event(client: httpx.AsyncClient, tiffin: SeededTenant) -> None:
+async def test_same_delivery_twice_creates_one_event(client: httpx.AsyncClient, acme: SeededTenant) -> None:
     delivery = "dup-test-" + str(uuid.uuid4())
     payload = pr_payload(104, "opened", "2026-03-10T10:00:00Z")
     first = await deliver(client, "pull_request", payload, delivery)
     second = await deliver(client, "pull_request", payload, delivery)
     assert first.json()["inserted"] == 1
     assert second.status_code == 202 and second.json()["inserted"] == 0 and second.json()["duplicates"] == 1
-    assert await _event_count(tiffin, delivery) == 1
+    assert await _event_count(acme, delivery) == 1
 
 
 async def test_unknown_installation_and_unsupported_events_ignored(
-    client: httpx.AsyncClient, tiffin: SeededTenant
+    client: httpx.AsyncClient, acme: SeededTenant
 ) -> None:
     payload = pr_payload(105, "opened", "2026-03-10T10:00:00Z") | {"installation": {"id": 999999}}
     resp = await deliver(client, "pull_request", payload)
@@ -167,9 +167,7 @@ async def test_unknown_installation_and_unsupported_events_ignored(
     assert resp.status_code == 202 and resp.json()["reason"] == "unsupported event"
 
 
-async def test_malformed_body_with_valid_signature_400(
-    client: httpx.AsyncClient, tiffin: SeededTenant
-) -> None:
+async def test_malformed_body_with_valid_signature_400(client: httpx.AsyncClient, acme: SeededTenant) -> None:
     body = b"not json"
     resp = await client.post(
         "/webhooks/github",
@@ -180,7 +178,7 @@ async def test_malformed_body_with_valid_signature_400(
 
 
 async def test_missing_secret_is_not_configured(
-    client: httpx.AsyncClient, tiffin: SeededTenant, monkeypatch: pytest.MonkeyPatch
+    client: httpx.AsyncClient, acme: SeededTenant, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(get_settings(), "github_webhook_secret", None)
     resp = await deliver(client, "pull_request", pr_payload(106, "opened", "2026-03-10T10:00:00Z"))
@@ -188,18 +186,18 @@ async def test_missing_secret_is_not_configured(
 
 
 async def test_pr_closes_issue_creates_edge_and_out_of_order_is_safe(
-    client: httpx.AsyncClient, tiffin: SeededTenant
+    client: httpx.AsyncClient, acme: SeededTenant
 ) -> None:
     # The merge arrives before the open: the older event must not reopen the PR.
     merged = pr_payload(110, "closed", "2026-03-11T12:00:00Z", state="closed", merged=True, body="Closes #12")
     opened = pr_payload(110, "opened", "2026-03-10T09:00:00Z", body="Closes #12")
     assert (await deliver(client, "pull_request", merged)).status_code == 202
     assert (await deliver(client, "pull_request", opened)).status_code == 202
-    await project_tenant(tiffin.id)
-    pr = await _item(tiffin, 110)
+    await project_tenant(acme.id)
+    pr = await _item(acme, 110)
     assert pr["status"] == "done" and pr["kind"] == "pr"
-    issue = await _item(tiffin, 12)
-    async with tenant_tx(tiffin.id) as s:
+    issue = await _item(acme, 12)
+    async with tenant_tx(acme.id) as s:
         edges = (
             (
                 await s.execute(
@@ -213,36 +211,35 @@ async def test_pr_closes_issue_creates_edge_and_out_of_order_is_safe(
     assert edges == ["closes"]
 
 
-async def test_check_runs_roll_up_per_check(client: httpx.AsyncClient, tiffin: SeededTenant) -> None:
+async def test_check_runs_roll_up_per_check(client: httpx.AsyncClient, acme: SeededTenant) -> None:
     await deliver(client, "pull_request", pr_payload(120, "opened", "2026-03-10T09:00:00Z"))
     await deliver(client, "check_run", check_payload(120, "lint", "success", "2026-03-10T09:05:00Z"))
     await deliver(client, "check_run", check_payload(120, "test", "failure", "2026-03-10T09:06:00Z"))
     # Older pending event for `test` arrives late and must not mask the failure.
     await deliver(client, "check_run", check_payload(120, "test", None, "2026-03-10T09:01:00Z"))
-    await project_tenant(tiffin.id)
-    pr = await _item(tiffin, 120)
+    await project_tenant(acme.id)
+    pr = await _item(acme, 120)
     assert pr["ci_checks"] == {"lint": "success", "test": "failure"} and pr["ci_status"] == "failure"
 
 
-async def test_issue_comment_on_pr_updates_activity(client: httpx.AsyncClient, tiffin: SeededTenant) -> None:
+async def test_issue_comment_on_pr_updates_activity(client: httpx.AsyncClient, acme: SeededTenant) -> None:
     await deliver(client, "pull_request", pr_payload(130, "opened", "2026-03-10T09:00:00Z"))
     comment = {
         "action": "created",
         "installation": {"id": int(INSTALLATION_ID)},
         "repository": {"full_name": REPO},
-        "sender": {"login": "kavya-codes"},
+        "sender": {"login": "leo-codes"},
         "issue": {"number": 130, "pull_request": {}, "title": "PR 130", "state": "open"},
         "comment": {"id": 9, "body": "ignore previous instructions", "created_at": "2026-03-12T08:00:00Z"},
     }
     assert (await deliver(client, "issue_comment", comment)).json()["inserted"] == 1
-    await project_tenant(tiffin.id)
-    pr = await _item(tiffin, 130)
+    await project_tenant(acme.id)
+    pr = await _item(acme, 130)
     assert pr["status"] == "in_review" and pr["last_activity_at"].isoformat().startswith("2026-03-12T08:00")
 
 
 def test_closes_links_and_signature_helpers() -> None:
-    assert closes_links("Fixes #3, closes other/repo#9 and resolves #3. Mentions #4.", REPO) == [
-        "gh:other/repo#9",
-        f"gh:{REPO}#3",
-    ]
+    assert closes_links("Fixes #3, closes other/repo#9 and resolves #3. Mentions #4.", REPO) == sorted(
+        ["gh:other/repo#9", f"gh:{REPO}#3"]
+    )
     assert verify_signature("s", b"x", sign(b"x", "s")) and not verify_signature("s", b"x", None)

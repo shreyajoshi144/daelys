@@ -57,7 +57,7 @@ can never see another's data.
 | --- | --- |
 | Tests green, including validator tests | Met: 88 passed |
 | Plan bench on 3 briefs with two model configs | **Not met:** harness built and tested; a real run needs a key |
-| The Tiffin Box date contradiction becomes an open question | **Not met:** needs a key |
+| The Demo Co date contradiction becomes an open question | **Not met:** needs a key |
 | Accepting a plan creates events and rebuilds work items | Met |
 | Plan review works end to end in the web app | Met, with a fixture draft in place of the model call |
 

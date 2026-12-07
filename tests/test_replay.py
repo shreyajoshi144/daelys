@@ -11,7 +11,7 @@ from core.db import tenant_tx
 from tests.conftest import SeededTenant, make_tenant
 from workers.projector import project_tenant
 
-TIMELINE = SCENARIOS_DIR / "tiffin_box" / "timeline_week2.json"
+TIMELINE = SCENARIOS_DIR / "demo_co" / "timeline_week2.json"
 PROJECTED = (
     "key",
     "kind",
@@ -53,19 +53,19 @@ async def snapshot(tenant_id: UUID) -> dict[str, dict[str, Any]]:
 
 
 async def test_week2_replay_produces_expected_events_and_items(fresh_tenant: SeededTenant) -> None:
-    result = await ReplayConnector("tiffin_box", "week2").replay(fresh_tenant.id)
+    result = await ReplayConnector("demo_co", "week2").replay(fresh_tenant.id)
     await project_tenant(fresh_tenant.id)
     want_events, want_items = expected_counts(TIMELINE)
     assert want_events >= 25
     assert (result.appended, result.duplicates) == (want_events, 0)
     assert await counts(fresh_tenant.id) == (want_events, want_items)
     items = await snapshot(fresh_tenant.id)
-    pr21 = items["gh:tiffin-box/tiffin-box-app#21"]
+    pr21 = items["gh:democo-example/launch-app#21"]
     assert (pr21["kind"], pr21["ci_status"]) == ("pr", "failure")
 
 
 async def test_replay_is_idempotent(fresh_tenant: SeededTenant) -> None:
-    connector = ReplayConnector("tiffin_box", "week2")
+    connector = ReplayConnector("demo_co", "week2")
     await connector.replay(fresh_tenant.id)
     again = await connector.replay(fresh_tenant.id)
     assert again.appended == 0 and again.resumed_from == again.total
@@ -82,10 +82,10 @@ async def test_killed_replay_resumes_from_cursor_without_duplicates(fresh_tenant
             raise KeyboardInterrupt  # simulates the process being killed
 
     with pytest.raises(KeyboardInterrupt):
-        await ReplayConnector("tiffin_box", "week2").replay(fresh_tenant.id, on_event=crash_after_ten)
+        await ReplayConnector("demo_co", "week2").replay(fresh_tenant.id, on_event=crash_after_ten)
     assert (await counts(fresh_tenant.id))[0] == 10
 
-    resumed = await ReplayConnector("tiffin_box", "week2").replay(fresh_tenant.id)
+    resumed = await ReplayConnector("demo_co", "week2").replay(fresh_tenant.id)
     assert resumed.resumed_from == 10 and resumed.appended == resumed.total - 10
     async with tenant_tx(fresh_tenant.id) as s:
         dupes = await s.scalar(
@@ -96,8 +96,8 @@ async def test_killed_replay_resumes_from_cursor_without_duplicates(fresh_tenant
 
 async def test_reverse_order_replay_matches_forward(database: None) -> None:
     forward, backward = await make_tenant(), await make_tenant()
-    await ReplayConnector("tiffin_box", "week2").replay(forward.id)
-    await ReplayConnector("tiffin_box", "week2").replay(backward.id, reverse=True)
+    await ReplayConnector("demo_co", "week2").replay(forward.id)
+    await ReplayConnector("demo_co", "week2").replay(backward.id, reverse=True)
     await project_tenant(forward.id)
     await project_tenant(backward.id)
     assert await snapshot(forward.id) == await snapshot(backward.id)
@@ -112,15 +112,15 @@ async def test_simulated_clock_sleeps_are_scaled_and_capped(
         sleeps.append(seconds)
 
     monkeypatch.setattr("connectors.replay.asyncio.sleep", fake_sleep)
-    await ReplayConnector("tiffin_box", "week2").replay(fresh_tenant.id, speed=600, max_sleep=1.5)
+    await ReplayConnector("demo_co", "week2").replay(fresh_tenant.id, speed=600, max_sleep=1.5)
     assert len(sleeps) == expected_counts(TIMELINE)[0] - 1
     assert max(sleeps) == 1.5 and min(sleeps) >= 0
     assert pytest.approx(120 / 600) in sleeps  # 10:05 -> 10:07 on day 0 at 600x
 
 
-@pytest.mark.parametrize("name", ["../etc", "Tiffin", "a/b"])
+@pytest.mark.parametrize("name", ["../etc", "DemoCo", "a/b"])
 def test_rejects_unsafe_names(name: str) -> None:
     with pytest.raises((ValueError, FileNotFoundError)):
         ReplayConnector(name, "week2")
     with pytest.raises(ValueError):
-        ReplayConnector("tiffin_box", name)
+        ReplayConnector("demo_co", name)

@@ -100,8 +100,8 @@ async def make_tenant(prefix: str | None = None, *, installation_id: str | None 
 
 
 @pytest.fixture(scope="session")
-async def tiffin(database: None) -> SeededTenant:
-    return await make_tenant("tiffin-test", installation_id=INSTALLATION_ID)
+async def acme(database: None) -> SeededTenant:
+    return await make_tenant("acme-test", installation_id=INSTALLATION_ID)
 
 
 @pytest.fixture(scope="session")

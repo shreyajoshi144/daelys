@@ -303,19 +303,19 @@ async def test_engine_is_idempotent_and_resolves_cleared_signals(fresh_tenant: S
 
 async def test_replaying_week2_flips_health_to_at_risk(fresh_tenant: SeededTenant) -> None:
     await set_policy(fresh_tenant.id, clock="event")
-    await ReplayConnector("tiffin_box", "week1").replay(fresh_tenant.id)
+    await ReplayConnector("demo_co", "week1").replay(fresh_tenant.id)
     await project_tenant(fresh_tenant.id)
     week1 = await evaluate_tenant(fresh_tenant.id)
     async with tenant_tx(fresh_tenant.id) as s:
         assert (await health_summary(s))["health"] == "On track"
-    await ReplayConnector("tiffin_box", "week2").replay(fresh_tenant.id)
+    await ReplayConnector("demo_co", "week2").replay(fresh_tenant.id)
     await project_tenant(fresh_tenant.id)
     week2 = await evaluate_tenant(fresh_tenant.id)
     async with tenant_tx(fresh_tenant.id) as s:
         summary = await health_summary(s)
         checkout = (
             await s.execute(
-                text("SELECT risk_level FROM work_items WHERE key = 'gh:tiffin-box/tiffin-box-app#12'")
+                text("SELECT risk_level FROM work_items WHERE key = 'gh:democo-example/launch-app#12'")
             )
         ).scalar_one()
     assert week2.as_of > week1.as_of

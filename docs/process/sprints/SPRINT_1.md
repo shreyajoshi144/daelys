@@ -22,15 +22,15 @@ projected into work items, and tenant B can never see tenant A's data.
 4. **Auth:** JWT login (email + password, bcrypt), claims `sub`, `tenant_id`, `role`. `require_role(...)` dependency.
 5. **Connector protocol** in `connectors/base.py`: `backfill`, `handle_webhook`, `normalize`, cursor persistence.
 6. **Replay connector:** reads `scenarios/<name>/timeline_*.json`, emits events with a simulated clock and a speed
-   factor. CLI: `python -m connectors.replay tiffin_box week2 --speed 60`.
+   factor. CLI: `python -m connectors.replay demo_co week2 --speed 60`.
 7. **GitHub connector:** GitHub App webhook endpoint `POST /webhooks/github`. Verify `X-Hub-Signature-256`.
    Handle `pull_request`, `issues`, `check_run`, `issue_comment`. Use `X-GitHub-Delivery` as idempotency key.
    REST backfill using an installation token. Out-of-order events must not corrupt projections (compare
    `occurred_at`).
 8. **Projection worker:** arq job that folds new events into `work_items` and `edges` (e.g. PR linked to an issue
    via "Closes #12" creates an edge).
-9. **Seed:** two tenants (Tiffin Box, Decoy Co), 9 users for Tiffin Box across Product/Engineering/Marketing,
-   1 user for Decoy. Create placeholder `scenarios/tiffin_box/` with `brief.md` (a messy one-page brief with one
+9. **Seed:** two tenants (Demo Co, Decoy Co), 9 users for Demo Co across Product/Engineering/Marketing,
+   1 user for Decoy. Create placeholder `scenarios/demo_co/` with `brief.md` (a messy one-page brief with one
    date contradiction), `timeline_week1.json` and `timeline_week2.json` (~30 events each: PR opened, CI failing,
    issue comments, calendar items). Mark these as drafts for Shreya to edit.
 10. **API (minimal):** `GET /work-items`, `GET /work-items/{id}` (returns 404 for other tenants' IDs),
@@ -44,7 +44,7 @@ projected into work items, and tenant B can never see tenant A's data.
 ## Acceptance (all must pass, show real output)
 
 - `make up && make migrate && make seed` works on a clean machine.
-- `tests/test_isolation.py`: as a Decoy Co user, every GET endpoint queried with Tiffin Box IDs returns 404/empty;
+- `tests/test_isolation.py`: as a Decoy Co user, every GET endpoint queried with Demo Co IDs returns 404/empty;
   a raw SQL query through the app role with tenant B set returns zero tenant A rows.
 - `tests/test_github_webhook.py`: valid signature accepted; bad signature 401; same delivery twice → one event.
 - `tests/test_replay.py`: replaying week 2 produces the expected count of events and work items.
@@ -57,5 +57,5 @@ Frontend, LLM calls, rules, agents.
 
 ## Needs Shreya (list these in the report)
 
-Create the GitHub org + `tiffin-box-app` repo, register the GitHub App, set secrets in `.env`, run smee.io for
+Create the GitHub org + `launch-app` repo, register the GitHub App, set secrets in `.env`, run smee.io for
 local webhooks, and rewrite the draft brief and timelines in her own words.

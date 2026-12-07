@@ -96,7 +96,7 @@ Five rules in `rules/checks.py`, each a query over `work_items`/`edges`/`events`
 with evidence event ids. Evidence for "when was this due date set" comes from `field_versions` (it stores the
 idempotency key of the event that last set each field). Thresholds live in `policies` (defaults: stale PR 3 days, due
 window 5 days, overload > 3 items due in 7 days, blocker window 7 days). `policies.clock`: `wall` = now, `event` =
-latest event time (replayed scenarios run on their own clock; the seed sets `event` for Tiffin Box).
+latest event time (replayed scenarios run on their own clock; the seed sets `event` for Demo Co).
 
 ## S3-02 Risk formula
 - Severity points: low 15, medium 35, high 60, critical 85.
@@ -158,7 +158,7 @@ rank. Comments may not @mention anyone; recipients and assignees must be workspa
 
 ## S4-03 Project-level deciders
 `project_members(role='lead')`: owners decide anything; a lead decides only for items in projects they lead. The
-creating lead becomes a project lead; owners add more via `POST /projects/{id}/leads`. The seed makes all Tiffin Box
+creating lead becomes a project lead; owners add more via `POST /projects/{id}/leads`. The seed makes all Demo Co
 leads leads of "Subscriptions launch".
 
 ## S4-04 Exactly once

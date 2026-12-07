@@ -360,7 +360,7 @@ async def reset_scenario(principal: OwnerPrincipal) -> dict[str, Any]:
         if not await s.scalar(text("SELECT is_demo FROM tenants")):
             raise HTTPException(status_code=403, detail="reset is only available in demo workspaces")
         await s.execute(text("SELECT daelys_reset_demo(:t)"), {"t": principal.tenant_id})
-    result = await ReplayConnector("tiffin_box", "week1").replay(principal.tenant_id)
+    result = await ReplayConnector("demo_co", "week1").replay(principal.tenant_id)
     await _refresh(principal.tenant_id)
     return {"status": "reset", "replayed_events": result.appended, "at": datetime.now(UTC)}
 
@@ -375,7 +375,7 @@ async def play_week_2(principal: OwnerPrincipal) -> dict[str, Any]:
     if not await allow(f"demo:play:{principal.tenant_id}", 2):
         raise HTTPException(status_code=429, detail="week 2 is already playing; give it a minute")
     pool = await queue.get_pool()
-    await pool.enqueue_job("replay_scenario", str(principal.tenant_id), "tiffin_box", ["week2"], 3600.0)
+    await pool.enqueue_job("replay_scenario", str(principal.tenant_id), "demo_co", ["week2"], 3600.0)
     return {"status": "playing"}
 
 

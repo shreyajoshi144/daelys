@@ -124,4 +124,4 @@ sections are dated by milestone.
 ### Added
 - Schema with row-level security on every table and the restricted `daelys_app` role.
 - Idempotent, ordered event appends and the order-independent projector.
-- Scenario replay and GitHub connectors; the Tiffin Box scenario.
+- Scenario replay and GitHub connectors; the Demo Co scenario.

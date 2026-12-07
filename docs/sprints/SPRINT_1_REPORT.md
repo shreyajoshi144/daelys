@@ -19,8 +19,8 @@
   startup + 30 s sweep for resume.
 - API: `/auth/login`, `/work-items`, `/work-items/{id}` (404 across tenants), `/events?since=&after_id=`,
   `/webhooks/github`, `/connectors/github/backfill` (lead+), `/health` (DB + Redis).
-- Seed: Tiffin Box (9 users across Product/Engineering/Marketing + agent principal), Decoy Co (1 user), week 1 replayed.
-- DRAFT scenario: `scenarios/tiffin_box/brief.md` (launch date 20 vs 27 March contradiction), 30-event week 1 and week 2.
+- Seed: Demo Co (9 users across Product/Engineering/Marketing + agent principal), Decoy Co (1 user), week 1 replayed.
+- DRAFT scenario: `scenarios/demo_co/brief.md` (launch date 20 vs 27 March contradiction), 30-event week 1 and week 2.
 - Tooling: docker compose (`postgres`, `redis`, `api`, `worker`), Makefile (`up migrate seed test cov lint audit replay`),
   CI workflow, Dockerfile (non-root), lockfiles.
 
@@ -66,11 +66,11 @@ no FORCE RLS, Core SQL, tenant-scoped login, normalized timelines, write endpoin
 dependency list there.
 
 ## Needs Shreya
-1. Create the GitHub org + `tiffin-box-app` repo and register the GitHub App (permissions: issues, pull requests,
+1. Create the GitHub org + `launch-app` repo and register the GitHub App (permissions: issues, pull requests,
    checks read; webhook events: pull_request, issues, check_run, issue_comment).
 2. Put `GITHUB_WEBHOOK_SECRET`, `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY_PATH` (PEM outside the repo) and
    `SEED_GITHUB_INSTALLATION_ID` in `.env`, then `make seed`.
 3. Run smee.io to forward webhooks to `localhost:$API_HOST_PORT/webhooks/github`; run check 11.
-4. Rewrite `scenarios/tiffin_box/brief.md` and both timelines in your own words (they are marked DRAFT).
+4. Rewrite `scenarios/demo_co/brief.md` and both timelines in your own words (they are marked DRAFT).
 5. `git init`, push, confirm CI is green and the isolation tests ran (check 14); `brew install gitleaks`, run `make audit`.
 6. Gate 4: independent review in a new session with `docs/process/verification/REVIEW_PROMPT.md`.

@@ -22,7 +22,7 @@ lists every variable with a one-line comment. Anything optional that is missing 
 | `DAELYS_SECRETS_KEY` | — | Any long random string; encrypts workspaces' own API keys. Empty: workspaces can't save a key. Keep it stable across deploys |
 | `RUN_WORKER_IN_API` | false | Run the job worker inside the API process (one free web service). Compose runs a separate worker instead |
 | `MIGRATE_ON_START` | false | Container start: run migrations as the owner, then remove `DATABASE_URL` from the environment |
-| `SEED_DEMO_ON_START` | false | Container start: load the Tiffin Box demo (idempotent; needs `SEED_USER_PASSWORD`) |
+| `SEED_DEMO_ON_START` | false | Container start: load the Demo Co demo (idempotent; needs `SEED_USER_PASSWORD`) |
 
 ## Database setup (migrations only)
 
@@ -89,7 +89,7 @@ lists every variable with a one-line comment. Anything optional that is missing 
 | Variable | Meaning |
 | --- | --- |
 | `SEED_USER_PASSWORD` | Password for every seeded demo user. Local and demo only |
-| `SEED_GITHUB_INSTALLATION_ID` | Links a GitHub App installation to the Tiffin Box workspace |
+| `SEED_GITHUB_INSTALLATION_ID` | Links a GitHub App installation to the Demo Co workspace |
 
 ## Local ports (Compose)
 

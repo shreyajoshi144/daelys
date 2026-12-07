@@ -59,7 +59,7 @@ flowchart LR
 
 ## 4. Plan suite
 
-Three briefs (`evaluation/datasets/plan/`: `tiffin_box`, `clinic_reminders`, `podcast_season`), each with a
+Three briefs (`evaluation/datasets/plan/`: `demo_co`, `clinic_reminders`, `podcast_season`), each with a
 `gold.json` of tasks, dependencies and a planted contradiction.
 
 | Metric | Definition |
@@ -78,7 +78,7 @@ day N because of event types Y".
 
 | Scenario | Labels | What it probes |
 | --- | --- | --- |
-| `tiffin_box` | 3 | The demo launch over two weeks: CI failing near the due date and blockers raised in standup |
+| `demo_co` | 3 | The demo launch over two weeks: CI failing near the due date and blockers raised in standup |
 | `risk_diamond` | 4 | Four tasks in a diamond-shaped dependency graph; risk comes from due dates and overdue upstream work |
 | `risk_quiet_pr` | 1 | A PR that goes quiet near its due date: risk from time passing, with no new event |
 
@@ -132,7 +132,7 @@ question that matters for Indian teams.
 | Suite | Data | Metrics |
 | --- | --- | --- |
 | duplicates | 10 labelled title pairs (4 duplicates) | Precision and recall of the lexical stage (trigram similarity ≥ 0.45); precision after the model confirms |
-| faithfulness | Week-2 weekly summaries for every lane of the Tiffin Box workspace | `cited_share`: share of sentences with valid citations. A sample is saved for manual review |
+| faithfulness | Week-2 weekly summaries for every lane of the Demo Co workspace | `cited_share`: share of sentences with valid citations. A sample is saved for manual review |
 | ops | `agent_runs` rows from bench workspaces | p50 and p95 latency, tokens and cost per summary |
 
 ## 9. What the bench does not prove yet

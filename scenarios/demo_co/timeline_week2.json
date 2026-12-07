@@ -19,8 +19,8 @@
       "time": "10:05",
       "source": "github",
       "type": "pr.synchronize",
-      "actor": "arjun-mehta-dev",
-      "subject": "gh:tiffin-box/tiffin-box-app#21",
+      "actor": "manny-cruz-dev",
+      "subject": "gh:democo-example/launch-app#21",
       "payload": {
         "fields": {
           "kind": "pr"
@@ -33,7 +33,7 @@
       "time": "10:07",
       "source": "github",
       "type": "ci.created",
-      "subject": "gh:tiffin-box/tiffin-box-app#21",
+      "subject": "gh:democo-example/launch-app#21",
       "payload": {
         "fields": {
           "kind": "pr",
@@ -47,7 +47,7 @@
       "time": "10:31",
       "source": "github",
       "type": "ci.completed",
-      "subject": "gh:tiffin-box/tiffin-box-app#21",
+      "subject": "gh:democo-example/launch-app#21",
       "payload": {
         "fields": {
           "kind": "pr",
@@ -62,8 +62,8 @@
       "time": "10:40",
       "source": "github",
       "type": "pr.commented",
-      "actor": "arjun-mehta-dev",
-      "subject": "gh:tiffin-box/tiffin-box-app#21",
+      "actor": "manny-cruz-dev",
+      "subject": "gh:democo-example/launch-app#21",
       "payload": {
         "fields": {
           "kind": "pr"
@@ -77,8 +77,8 @@
       "time": "14:00",
       "source": "github",
       "type": "issue.commented",
-      "actor": "arjun-mehta-dev",
-      "subject": "gh:tiffin-box/tiffin-box-app#12",
+      "actor": "manny-cruz-dev",
+      "subject": "gh:democo-example/launch-app#12",
       "payload": {
         "fields": {
           "kind": "issue"
@@ -92,8 +92,8 @@
       "time": "16:20",
       "source": "meeting",
       "type": "blocker.mentioned",
-      "actor": "meera",
-      "subject": "gh:tiffin-box/tiffin-box-app#12",
+      "actor": "jerry",
+      "subject": "gh:democo-example/launch-app#12",
       "payload": {
         "text": "Checkout is blocked on Razorpay sandbox keys from finance."
       }
@@ -104,7 +104,7 @@
       "time": "09:45",
       "source": "github",
       "type": "ci.created",
-      "subject": "gh:tiffin-box/tiffin-box-app#23",
+      "subject": "gh:democo-example/launch-app#23",
       "payload": {
         "fields": {
           "kind": "pr",
@@ -118,7 +118,7 @@
       "time": "09:58",
       "source": "github",
       "type": "ci.completed",
-      "subject": "gh:tiffin-box/tiffin-box-app#23",
+      "subject": "gh:democo-example/launch-app#23",
       "payload": {
         "fields": {
           "kind": "pr",
@@ -133,8 +133,8 @@
       "time": "11:30",
       "source": "github",
       "type": "issue.commented",
-      "actor": "priya",
-      "subject": "gh:tiffin-box/tiffin-box-app#16",
+      "actor": "rach",
+      "subject": "gh:democo-example/launch-app#16",
       "payload": {
         "fields": {
           "kind": "issue"
@@ -148,8 +148,8 @@
       "time": "12:00",
       "source": "github",
       "type": "issue.closed",
-      "actor": "priya",
-      "subject": "gh:tiffin-box/tiffin-box-app#16",
+      "actor": "rach",
+      "subject": "gh:democo-example/launch-app#16",
       "payload": {
         "fields": {
           "kind": "issue",
@@ -163,18 +163,18 @@
       "time": "15:00",
       "source": "github",
       "type": "pr.opened",
-      "actor": "kavya-codes",
-      "subject": "gh:tiffin-box/tiffin-box-app#24",
+      "actor": "leo-codes",
+      "subject": "gh:democo-example/launch-app#24",
       "payload": {
         "fields": {
           "kind": "pr",
           "title": "Menu admin: CSV import",
           "status": "in_review",
-          "owner_login": "kavya-codes",
-          "url": "https://github.com/tiffin-box/tiffin-box-app/pull/24"
+          "owner_login": "leo-codes",
+          "url": "https://github.com/democo-example/launch-app/pull/24"
         },
         "links": [
-          "gh:tiffin-box/tiffin-box-app#15"
+          "gh:democo-example/launch-app#15"
         ],
         "body": "Closes #15"
       }
@@ -185,7 +185,7 @@
       "time": "15:02",
       "source": "github",
       "type": "ci.created",
-      "subject": "gh:tiffin-box/tiffin-box-app#24",
+      "subject": "gh:democo-example/launch-app#24",
       "payload": {
         "fields": {
           "kind": "pr",
@@ -199,7 +199,7 @@
       "time": "15:20",
       "source": "github",
       "type": "ci.completed",
-      "subject": "gh:tiffin-box/tiffin-box-app#24",
+      "subject": "gh:democo-example/launch-app#24",
       "payload": {
         "fields": {
           "kind": "pr",
@@ -213,8 +213,8 @@
       "time": "10:00",
       "source": "github",
       "type": "pr.ready_for_review",
-      "actor": "vik-builds",
-      "subject": "gh:tiffin-box/tiffin-box-app#23",
+      "actor": "max-builds",
+      "subject": "gh:democo-example/launch-app#23",
       "payload": {
         "fields": {
           "kind": "pr",
@@ -228,7 +228,7 @@
       "time": "10:02",
       "source": "github",
       "type": "ci.created",
-      "subject": "gh:tiffin-box/tiffin-box-app#23",
+      "subject": "gh:democo-example/launch-app#23",
       "payload": {
         "fields": {
           "kind": "pr",
@@ -242,7 +242,7 @@
       "time": "10:30",
       "source": "github",
       "type": "ci.completed",
-      "subject": "gh:tiffin-box/tiffin-box-app#23",
+      "subject": "gh:democo-example/launch-app#23",
       "payload": {
         "fields": {
           "kind": "pr",
@@ -257,8 +257,8 @@
       "time": "13:00",
       "source": "github",
       "type": "issue.edited",
-      "actor": "rohan",
-      "subject": "gh:tiffin-box/tiffin-box-app#19",
+      "actor": "josh",
+      "subject": "gh:democo-example/launch-app#19",
       "payload": {
         "fields": {
           "kind": "issue",
@@ -284,8 +284,8 @@
       "time": "11:00",
       "source": "github",
       "type": "pr.commented",
-      "actor": "arjun-mehta-dev",
-      "subject": "gh:tiffin-box/tiffin-box-app#24",
+      "actor": "manny-cruz-dev",
+      "subject": "gh:democo-example/launch-app#24",
       "payload": {
         "fields": {
           "kind": "pr"
@@ -299,8 +299,8 @@
       "time": "11:30",
       "source": "github",
       "type": "pr.merged",
-      "actor": "arjun-mehta-dev",
-      "subject": "gh:tiffin-box/tiffin-box-app#24",
+      "actor": "manny-cruz-dev",
+      "subject": "gh:democo-example/launch-app#24",
       "payload": {
         "fields": {
           "kind": "pr",
@@ -314,8 +314,8 @@
       "time": "11:31",
       "source": "github",
       "type": "issue.closed",
-      "actor": "kavya-codes",
-      "subject": "gh:tiffin-box/tiffin-box-app#15",
+      "actor": "leo-codes",
+      "subject": "gh:democo-example/launch-app#15",
       "payload": {
         "fields": {
           "kind": "issue",
@@ -329,8 +329,8 @@
       "time": "14:00",
       "source": "github",
       "type": "issue.commented",
-      "actor": "priya",
-      "subject": "gh:tiffin-box/tiffin-box-app#17",
+      "actor": "rach",
+      "subject": "gh:democo-example/launch-app#17",
       "payload": {
         "fields": {
           "kind": "issue"
@@ -344,8 +344,8 @@
       "time": "17:10",
       "source": "meeting",
       "type": "blocker.mentioned",
-      "actor": "priya",
-      "subject": "gh:tiffin-box/tiffin-box-app#17",
+      "actor": "rach",
+      "subject": "gh:democo-example/launch-app#17",
       "payload": {
         "text": "Launch emails are held until checkout ships."
       }
@@ -356,8 +356,8 @@
       "time": "09:40",
       "source": "github",
       "type": "issue.opened",
-      "actor": "neha",
-      "subject": "gh:tiffin-box/tiffin-box-app#20",
+      "actor": "tess",
+      "subject": "gh:democo-example/launch-app#20",
       "payload": {
         "fields": {
           "kind": "issue",
@@ -366,7 +366,7 @@
           "lane": "Marketing",
           "owner_login": null,
           "due_at": "2026-03-19T18:00:00+05:30",
-          "url": "https://github.com/tiffin-box/tiffin-box-app/issues/20"
+          "url": "https://github.com/democo-example/launch-app/issues/20"
         }
       }
     },
@@ -376,8 +376,8 @@
       "time": "10:00",
       "source": "github",
       "type": "issue.commented",
-      "actor": "vik-builds",
-      "subject": "gh:tiffin-box/tiffin-box-app#14",
+      "actor": "max-builds",
+      "subject": "gh:democo-example/launch-app#14",
       "payload": {
         "fields": {
           "kind": "issue"
@@ -402,8 +402,8 @@
       "time": "15:00",
       "source": "github",
       "type": "pr.commented",
-      "actor": "arjun-mehta-dev",
-      "subject": "gh:tiffin-box/tiffin-box-app#21",
+      "actor": "manny-cruz-dev",
+      "subject": "gh:democo-example/launch-app#21",
       "payload": {
         "fields": {
           "kind": "pr"
@@ -417,7 +417,7 @@
       "time": "15:05",
       "source": "github",
       "type": "ci.created",
-      "subject": "gh:tiffin-box/tiffin-box-app#21",
+      "subject": "gh:democo-example/launch-app#21",
       "payload": {
         "fields": {
           "kind": "pr",
@@ -431,7 +431,7 @@
       "time": "15:30",
       "source": "github",
       "type": "ci.completed",
-      "subject": "gh:tiffin-box/tiffin-box-app#21",
+      "subject": "gh:democo-example/launch-app#21",
       "payload": {
         "fields": {
           "kind": "pr",

@@ -40,7 +40,7 @@ function UploadForm({ onDone, clockNow }) {
           <option value="auto">auto</option><option value="en">English</option><option value="hi">Hindi / Hinglish</option></select></label>
       </div>
       ${mode === "transcript"
-        ? html`<textarea rows="10" value=${form.transcript} onInput=${set("transcript")} placeholder="[00:12] Arjun: Checkout is blocked on the sandbox keys" required></textarea>`
+        ? html`<textarea rows="10" value=${form.transcript} onInput=${set("transcript")} placeholder="[00:12] Manny: Checkout is blocked on the sandbox keys" required></textarea>`
         : html`<input type="file" accept="audio/*" onChange=${(e) => setFile(e.target.files[0])} required />`}
       <button type="submit" disabled=${busy}>${busy ? (mode === "audio" ? "Transcribing… (a few minutes)" : "Saving…") : "Add meeting"}</button>
       <${ErrorNote} error=${error} />
@@ -54,7 +54,7 @@ export function MeetingsPage({ canEdit, clockNow }) {
     <h1>Meetings</h1>
     <p class="muted">Decisions, action items and blockers are pulled from the transcript, each citing its lines. Action items that match no existing task become proposals; nothing is created on its own.</p>
     <${ErrorNote} error=${error} />
-    ${data && data.length === 0 && html`<${Empty} title="No meetings yet" crop="clouds">Paste a standup transcript below. Lines like <code>[00:12] Arjun: Checkout is blocked</code> keep the speaker.<//>`}
+    ${data && data.length === 0 && html`<${Empty} title="No meetings yet" crop="clouds">Paste a standup transcript below. Lines like <code>[00:12] Manny: Checkout is blocked</code> keep the speaker.<//>`}
     <ul class="plain">${(data || []).map((m) => html`<li key=${m.id}><a href=${`#/meetings/${m.id}`}>${m.title}</a>
       <span class="muted"> · ${new Date(m.occurred_at).toLocaleString()} · ${m.source} · ${m.status}</span></li>`)}</ul>
     ${canEdit !== undefined && html`<section><h2>Add a meeting</h2><${UploadForm} onDone=${reload} clockNow=${clockNow} /></section>`}`;

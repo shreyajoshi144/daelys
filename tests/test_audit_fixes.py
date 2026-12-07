@@ -14,7 +14,7 @@ from core.errors import NotConfigured
 from core.security import Principal, Role, issue_token, renewed_token
 from tests.conftest import PASSWORD, SeededTenant, auth_headers, make_tenant
 
-DEMO_SLUG = "tiffin-box"
+DEMO_SLUG = "demo-co"
 
 
 async def with_session(
@@ -28,7 +28,7 @@ async def with_session(
 
 @pytest.fixture
 async def demo(database: None) -> SeededTenant:
-    """The public demo workspace (`tiffin-box`, flagged as a demo)."""
+    """The public demo workspace (`demo-co`, flagged as a demo)."""
     tenant = await make_tenant(DEMO_SLUG)
     async with tenant_tx(tenant.id) as s:
         await s.execute(text("UPDATE tenants SET is_demo = true"))

@@ -20,7 +20,7 @@ Whisper stack (faster-whisper, ffmpeg). Web: React 18 + htm in plain JS, vendore
 | `connectors/` | `base.py` protocol + cursors; `github.py` (webhook verify/normalize, REST backfill); `replay.py` (scenario timelines) |
 | `workers/` | `projector.py` (events → work_items/edges); `main.py` (arq WorkerSettings) |
 | `migrations/` | Alembic; `0001_foundation` = all tables, RLS, app role, grants; `0002_projects_plans` = projects, plan_drafts, plan fields; `0003_risk` = policies, risk columns, signal lifecycle; `0004_actions` = project_members, proposal lifecycle, auto-approve policy, audit tier; `0005_meetings_search` = meetings, speaker_mappings, summaries, duplicate_suggestions, comments, artifacts.min_role, FTS/trigram indexes, demo reset function; `0006_create_item_proposals` = item-less `create_item` proposals; `0007_self_serve` = workspace AI access, invites, `agent_runs.key_source` |
-| `scenarios/tiffin_box/` | The demo scenario: a draft brief and week 1/2 timelines (independent rewrite tracked as PB-02) |
+| `scenarios/demo_co/` | The demo scenario: a draft brief and week 1/2 timelines (independent rewrite tracked as PB-02) |
 | `agents/` | `planner.py` (brief -> validated plan), `plan_validators.py`, `plan_schema.py`, `prompt_store.py`, versioned prompts in `prompts/` |
 | `core/llm.py` | the only LLM entry point: ordered model fallback, structured output, `agent_runs` logging |
 | `core/briefs.py`, `core/plans.py` | brief ingestion (text/PDF -> artifact + chunks); plan drafts and accept -> events |

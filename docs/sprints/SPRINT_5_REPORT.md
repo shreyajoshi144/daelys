@@ -74,7 +74,7 @@
 
 | Check | Result |
 | --- | --- |
-| Labelled transcript upload | 201; speakers Meera and Arjun auto-mapped, unknown "Rohit" left unmapped; `meeting.transcribed` event |
+| Labelled transcript upload | 201; speakers Jerry and Manny auto-mapped, unknown "Rohit" left unmapped; `meeting.transcribed` event |
 | Extraction, Ask, summary without a key | `503 not_configured`, shown in the UI as "needs server configuration" |
 | Comment | 201, listed |
 | Write without CSRF header | 403 |
@@ -82,7 +82,7 @@
 | Pages | Meetings, meeting detail, Ask and project (summaries, duplicates) render with no JS errors besides the expected 401 before login and the 503 above |
 
 ## UI pass and fixes (2026-11-09, on request)
-- **Public landing page** (`#/`): the loop, features and principles. The product preview uses the shipped Tiffin Box
+- **Public landing page** (`#/`): the loop, features and principles. The product preview uses the shipped Demo Co
   sample and is labelled as an illustration. There are no invented customers or metrics.
 - **Sign-in** (`#/login[/workspace]`): split screen, remembered workspace, show/hide password and a clear error
   message. Invite-only, because signup is on the cut list.

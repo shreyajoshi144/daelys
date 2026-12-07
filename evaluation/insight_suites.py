@@ -144,12 +144,12 @@ async def run_duplicates(llm: LLM | None) -> dict[str, Any]:
 
 
 async def run_faithfulness(llm: LLM | None, sample_path: Path) -> dict[str, Any]:
-    """Weekly summaries for the risk-bench Tiffin tenant, week 2, every lane."""
+    """Weekly summaries for the risk-bench Demo Co tenant, week 2, every lane."""
     from core.insights import generate_summary
 
     if llm is None:
         return {"cited_share": None, "sentences": 0, "not_run": "needs ANTHROPIC_API_KEY"}
-    tenant_id = await ensure_tenant("bench-risk-tiffin-box", "DaelysBench risk tiffin_box")
+    tenant_id = await ensure_tenant("bench-risk-demo-co", "DaelysBench risk demo_co")
     async with tenant_tx(tenant_id) as s:
         project = await s.scalar(text("SELECT id FROM projects ORDER BY created_at LIMIT 1"))
         if project is None:
@@ -176,7 +176,7 @@ async def run_faithfulness(llm: LLM | None, sample_path: Path) -> dict[str, Any]
 async def run_ops() -> dict[str, Any]:
     """From agent_runs across bench tenants: latency percentiles, tokens and cost per summary."""
     out: dict[str, Any] = {}
-    for slug in ("bench-risk-tiffin-box",):
+    for slug in ("bench-risk-demo-co",):
         async with global_tx() as s:
             tenant = await s.scalar(text("SELECT daelys_resolve_tenant(:s)"), {"s": slug})
         if tenant is None:

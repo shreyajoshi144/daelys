@@ -39,7 +39,7 @@ prompt-injection attempt executes nothing.
   undo restores state.
 - Safety suite: all pass (show output).
 - End-to-end: on the replayed scenario, approving `comment_on_pr` posts exactly one comment on the real
-  `tiffin-box-app` PR (if credentials exist; otherwise `NotConfigured` and listed under Needs Shreya).
+  `launch-app` PR (if credentials exist; otherwise `NotConfigured` and listed under Needs Shreya).
 
 ## Out of scope
 

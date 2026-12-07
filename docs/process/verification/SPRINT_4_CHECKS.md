@@ -6,7 +6,7 @@ These checks matter most. A bug here means the agent did something nobody approv
 
 1. A member (not a lead) approving a proposal gets 403 from the API. Test it with curl, not just the UI.
 2. A lead of project A approving a proposal from project B gets 403.
-3. Decoy Co's lead approving a Tiffin Box proposal ID gets 404.
+3. Decoy Co's lead approving a Demo Co proposal ID gets 404.
 4. **Effective permission.** Have a lead approve an action that needs owner rights (if you have any). It should
    be refused: min(agent, approver).
 
