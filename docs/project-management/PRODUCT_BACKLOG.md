@@ -69,7 +69,7 @@ A story is done when all of these hold:
 | PB-07 | Record a 3-minute demo video | Should | E7 | Ready | — | M10 |
 | PB-08 | Generate proposals automatically when a task turns at risk | Could | E4 | Not started | — | After M11 |
 | PB-09 | Settings page and API for risk thresholds, auto-approval and proposal expiry | Should | E3 | Not started | — | After M11 |
-| PB-10 | Mailer with TLS and authentication for real SMTP relays | Should | E4 | Not started | — | M10 |
+| PB-10 | Mailer with TLS and authentication for real SMTP relays | Should | E4 | Done (2026-12-11): STARTTLS + login; tested with a stand-in, not yet a live relay | — | M10 |
 | PB-11 | Snapshots so the time machine doesn't rebuild from every event | Could | E3 | Not started | — | After M11 |
 | PB-12 | Map live GitHub repositories to projects | Should | E1 | Not started | PB-05 | After M11 |
 | PB-13 | Raise the two secondary text colours to WCAG AA | Should | E7 | Not started | — | M10 |

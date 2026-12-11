@@ -3,6 +3,17 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Daelys has not had a tagged release;
 sections are dated by milestone.
 
+## Deploy preparation — 2026-12-11
+
+### Added
+- Real email for the `notify` action: `SMTP_USERNAME` and `SMTP_PASSWORD` switch the mailer to STARTTLS plus login,
+  so a free relay such as Brevo works (port 2525 on Render's free plan); 3 tests (PB-10).
+
+### Changed
+- The demo company is now Demo Co, with a neutral team (Jerry Lane, owner).
+- Dependabot is removed; dependency updates are applied by hand.
+- Deployment guide: Neon's connection pooling must be off, because live updates use `LISTEN/NOTIFY`.
+
 ## Pre-deployment audit fixes — 2026-12-05
 
 ### Added

@@ -34,6 +34,14 @@ services:
         sync: false
       - key: SMTP_HOST                     # a real SMTP relay in production; leave empty to disable notify
         sync: false
+      - key: SMTP_PORT                     # e.g. 587 or 2525 for Brevo
+        value: "587"
+      - key: SMTP_USERNAME                 # relay login; set = STARTTLS + login
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
       - key: LOG_LEVEL
         value: INFO
       - key: FORWARDED_ALLOW_IPS     # trust Render's load balancer for X-Forwarded-For (per-IP login rate limit)
@@ -73,4 +81,12 @@ envVarGroups:
       - key: GITHUB_APP_PRIVATE_KEY_PATH
         sync: false
       - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
         sync: false

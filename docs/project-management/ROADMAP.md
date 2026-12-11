@@ -52,7 +52,6 @@ flowchart LR
 | Deploy to Render and Neon for free; run the stranger test | FR-35 | PB-03 | Free Render and Neon accounts |
 | Fresh-clone check and secret scan (the repository is pushed and CI passed on 2026-11-26) | FR-36 | PB-04 | — |
 | GitHub App end to end: real webhooks and one real PR comment | FR-05, FR-24 | PB-05 | A GitHub App |
-| Mailer with TLS and authentication | Real email for the `notify` action | PB-10 | — |
 | Raise two secondary text colours to WCAG AA | NFR-07 | PB-13 | — |
 | Record a 3-minute demo video | Lets reviewers see the loop without running it | PB-07 | — |
 

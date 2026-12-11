@@ -56,6 +56,8 @@ class Settings(BaseSettings):
     smtp_host: str | None = None
     smtp_port: int = 1025
     smtp_from: str = "daelys@localhost"
+    smtp_username: str | None = None  # set for a real relay: STARTTLS, then login
+    smtp_password: SecretStr | None = None
 
     log_level: str = "INFO"
 

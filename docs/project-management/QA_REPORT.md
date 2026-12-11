@@ -128,7 +128,7 @@ or a guard.
 | Gemini provider on the live API | Tested against a stand-in only | PB-01 |
 | Free hosting on Render and Neon | Not deployed | PB-03 |
 | Real GitHub webhooks and PR comments | No GitHub App | PB-05 |
-| Email through a real relay | Mailer has no TLS or auth yet | PB-10 |
+| Email through a real relay | STARTTLS + login built and tested with a stand-in; not yet sent through a live relay | PB-10 |
 
 ## 8. How to reproduce
 

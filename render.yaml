@@ -44,6 +44,16 @@ services:
         sync: false
       - key: FREE_TIER_GEMINI_API_KEY  # optional: offer a capped free tier on your key (hosted servers)
         sync: false
+      - key: SMTP_HOST               # optional email for the notify fix, e.g. smtp-relay.brevo.com
+        sync: false
+      - key: SMTP_PORT               # 2525 (Render's free plan blocks 25, 465 and 587)
+        value: "2525"
+      - key: SMTP_USERNAME           # Brevo: your SMTP login (SMTP & API page)
+        sync: false
+      - key: SMTP_PASSWORD           # Brevo: an SMTP key, not your account password
+        sync: false
+      - key: SMTP_FROM               # a sender address verified in Brevo
+        sync: false
       - key: COOKIE_SECURE
         value: "true"
       - key: FORWARDED_ALLOW_IPS     # trust Render's load balancer for X-Forwarded-For (per-IP rate limits)

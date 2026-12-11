@@ -80,9 +80,11 @@ lists every variable with a one-line comment. Anything optional that is missing 
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `SMTP_HOST` | — | Empty: `notify` is 503. Locally this is Mailpit. The mailer has no TLS or auth yet |
+| `SMTP_HOST` | — | Empty: `notify` is 503. Locally this is Mailpit; in production a relay such as `smtp-relay.brevo.com` |
 | `SMTP_PORT` | 1025 | |
-| `SMTP_FROM` | `daelys@localhost` | Sender address |
+| `SMTP_FROM` | `daelys@localhost` | Sender address (a relay must have it verified) |
+| `SMTP_USERNAME` | — | Set for a real relay: the mailer upgrades with STARTTLS, then logs in. Empty for Mailpit |
+| `SMTP_PASSWORD` | — | The relay's SMTP key (Brevo: SMTP & API → SMTP keys), not an account password |
 
 ## Seed and demo
 

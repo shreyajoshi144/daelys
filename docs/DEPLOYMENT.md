@@ -21,7 +21,8 @@ About 30 minutes. You need a GitHub, Render and Neon account (all free).
 
 1. **Neon (10 min).**
    1. Create a Postgres 16 project.
-   2. Copy the owner connection string and change `postgresql://` to `postgresql+asyncpg://`. Keep `?ssl=require`
+   2. In **Connect**, turn **Connection pooling off** (the host must not contain `-pooler`): live updates use
+      `LISTEN/NOTIFY`, which Neon's pooler doesn't support. Copy the owner connection string and change `postgresql://` to `postgresql+asyncpg://`. Keep `?ssl=require`
       (drop other query parameters such as `channel_binding`).
    3. Pick a strong `DAELYS_APP_PASSWORD`. Derive the second URL from the first:
       - `DATABASE_URL=postgresql+asyncpg://<owner>:<pw>@<host>/<db>?ssl=require` (migrations only)
@@ -70,7 +71,7 @@ plain-language notice that Google's free tier may use requests to improve its pr
 | Planning, explanations, proposals, meeting extraction, summaries, Ask | `503 not_configured`, or a clear daily-limit message on the free tier | Any of the three AI access options |
 | Vector search | Lexical search instead (and says so) | `VOYAGE_API_KEY` |
 | GitHub webhooks, backfill, PR comments | `not_configured` | A GitHub App ([Onboarding](ONBOARDING.md#2-github-app-permissions-and-why)) |
-| Email `notify` | `not_configured` | An SMTP relay **and a code change**: the mailer has no TLS/auth yet (PB-10) |
+| Email `notify` | `not_configured` | An SMTP relay, e.g. Brevo's free plan: `SMTP_HOST=smtp-relay.brevo.com`, `SMTP_PORT=2525`, `SMTP_USERNAME`, `SMTP_PASSWORD` (an SMTP key) and a verified `SMTP_FROM` |
 | Audio meetings (Notiv/Whisper) | `not_configured` | Local only: the image leaves out the 1.5 GB audio stack |
 
 ## A paid layout
