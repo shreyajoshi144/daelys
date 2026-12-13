@@ -286,7 +286,11 @@ def _role_statements() -> list[str]:
     return [
         "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '%s') THEN "
         "CREATE ROLE %s LOGIN; END IF; END $$" % (APP_ROLE, APP_ROLE),
-        "ALTER ROLE %s NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE" % APP_ROLE,
+        # Only when needed: managed Postgres (Neon) owners may not touch these attributes, and a new role has none.
+        "DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '%s' AND "
+        "(rolsuper OR rolbypassrls OR rolcreatedb OR rolcreaterole)) THEN "
+        "ALTER ROLE %s NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE; END IF; END $$"
+        % (APP_ROLE, APP_ROLE),
     ]
 
 

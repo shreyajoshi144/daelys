@@ -14,6 +14,11 @@ sections are dated by milestone.
 - Dependabot is removed; dependency updates are applied by hand.
 - Deployment guide: Neon's connection pooling must be off, because live updates use `LISTEN/NOTIFY`.
 
+### Fixed
+- First deploy to Neon stopped at migration 0001 ("permission denied to alter role"): Neon's owner isn't a
+  superuser. The app role is now only tightened when it actually has extra rights; verified on a Neon-like
+  non-superuser owner and on a superuser.
+
 ## Pre-deployment audit fixes — 2026-12-05
 
 ### Added
